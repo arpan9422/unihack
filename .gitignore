@@ -1,0 +1,71 @@
+# ─── Python / AI service ──────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+*.egg
+pip-wheel-metadata/
+
+# ─── Java / Spring Boot ───────────────────────────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+.gradle/
+gradle/wrapper/gradle-wrapper.jar
+hs_err_pid*
+
+# ─── Node / Next.js ───────────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ─── IDE / OS ─────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# ─── Test / coverage ──────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.lcov
+junit*.xml
+
+# ─── Environment / secrets ────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Large dataset files (keep metadata / summaries, not raw CSVs) ────────────
+# references/*.csv
+# references/*.xlsx
+
+# ─── Generated reports ────────────────────────────────────────────────────────
+evaluation/reports/*.json
+evaluation/reports/*.html
+ai-service/evaluation/reports/

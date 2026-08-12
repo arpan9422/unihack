@@ -1,0 +1,1890 @@
+[
+  {
+    "row_index": 0,
+    "input": {
+      "PART_NUMBER": "20887830",
+      "Dept": "Appliances",
+      "Class": "Large Appliances",
+      "Fine": "Dishwashers",
+      "SKU - MY_PART_NUMBER": "1515863",
+      "Mfg_Part_Num": "PDSH4816AF",
+      "Part_Desc": "PDSH4816AF Dishwasher SS - Display Only",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Appliance Dealers Cooperative (APPDE)"
+    },
+    "delivery_selected": {
+      "Product Name": "Dishwasher",
+      "MANUFACTURER_NAME": "Rheem Manufacturing",
+      "BRAND_NAME": "FRIGIDAIRE®",
+      "MANUFACTURER_PART_NUMBER": "PDSH4816AF",
+      "SHORT_DESC": "FRIGIDAIRE® Professional Series PDSH4816AF Dishwasher With CleanBoost™, Leg Mounting, 5-Wash Cycle, Stainless Steel",
+      "LONG_DESC1": "FRIGIDAIRE® Dishwasher With CleanBoost™, Professional Series, 5 Wash Cycles, 120 V, 15 A, Leg Mounting, 24 in W x 24-1/4 in D, 50-1/4 in Depth With Door Open, 8-1/2 in Upper Rack, 11-1/4 in Lower Rack Minimum Height, 10-3/8 in Upper Rack, 13-1/4 in Lower Rack Maximum Height, 47 dBA Sound Level, Stainless Steel, Additional Information: 240 kW-hr Annual Energy, 1 to 12 hr Delay Start Hours",
+      "MOBILE_DESC": "Rheem Manufacturing FRIGIDAIRE, Dishwasher, Professional Series, PDSH4816AF",
+      "Warranty": "1 Year Manufacturer, 1 Year Labor and Parts",
+      "Product Image": "FRIGIDAIRE_PDSH4816AF.jpg",
+      "Specification Sheet": "FRIGIDAIRE_PDSH4816AF_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "Professional Series"
+      },
+      {
+        "label": "Model"
+      },
+      {
+        "label": "Number of Wash Cycles",
+        "value": "5"
+      },
+      {
+        "label": "Voltage Rating",
+        "value": "120",
+        "uom": "V"
+      },
+      {
+        "label": "Amperage Rating",
+        "value": "15",
+        "uom": "A"
+      },
+      {
+        "label": "Mounting Type",
+        "value": "Leg"
+      },
+      {
+        "label": "Plug Type"
+      },
+      {
+        "label": "Size",
+        "value": "24 in W x 24-1/4 in D"
+      },
+      {
+        "label": "Depth With Door Open",
+        "value": "50-1/4",
+        "uom": "in"
+      },
+      {
+        "label": "Minimum Height",
+        "value": "8-1/2 in Upper Rack, 11-1/4 in Lower Rack"
+      },
+      {
+        "label": "Maximum Height",
+        "value": "10-3/8 in Upper Rack, 13-1/4 in Lower Rack"
+      },
+      {
+        "label": "Sound Level",
+        "value": "47",
+        "uom": "dBA"
+      },
+      {
+        "label": "Material",
+        "value": "Stainless Steel"
+      },
+      {
+        "label": "Color"
+      },
+      {
+        "label": "Additional Information",
+        "value": "240 kW-hr Annual Energy, 1 to 12 hr Delay Start Hours"
+      }
+    ]
+  },
+  {
+    "row_index": 1,
+    "input": {
+      "PART_NUMBER": "25286031",
+      "Dept": "Appliances",
+      "Class": "Large Appliances",
+      "Fine": "Dishwashers",
+      "SKU - MY_PART_NUMBER": "1515867",
+      "Mfg_Part_Num": "WDTS7024RZ",
+      "Part_Desc": "WDTS7024RZ Dishwasher SS - Display Only",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Appliance Dealers Cooperative (APPDE)"
+    },
+    "delivery_selected": {
+      "Product Name": "Dishwasher",
+      "MANUFACTURER_NAME": "Whirlpool Corporation",
+      "BRAND_NAME": "Whirlpool®",
+      "MANUFACTURER_PART_NUMBER": "WDTS7024RZ",
+      "SHORT_DESC": "Whirlpool® Eco Series WDTS7024RZ Dishwasher, Built-in Mounting, Stainless Steel, Stainless Steel",
+      "LONG_DESC1": "Whirlpool® Dishwasher, Eco Series, 120 V, 10 A, Built-in Mounting, 33-7/16 in H x 23-7/8 in W x 22-5/8 in D, 50-3/16 in Depth With Door Open, 33-7/16 in Minimum Height, 41 dBA Sound Level, Stainless Steel, Stainless Steel, Additional Information: Folding Tines, Leak Detection System, Moisture Repellent Silverware Basket, Normal Cycle, Quick Wash Cycle, Sani Rinse Option, Sensor Cycle, Triple Wash Spray",
+      "MOBILE_DESC": "Whirlpool, Dishwasher, Eco Series, WDTS7024RZ, Built-in Mounting",
+      "Product Image": "Whirlpool_WDTS7024RZ.jpg",
+      "Specification Sheet": "Whirlpool_WDTS7024RZ_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "Eco Series"
+      },
+      {
+        "label": "Model"
+      },
+      {
+        "label": "Number of Wash Cycles"
+      },
+      {
+        "label": "Voltage Rating",
+        "value": "120",
+        "uom": "V"
+      },
+      {
+        "label": "Amperage Rating",
+        "value": "10",
+        "uom": "A"
+      },
+      {
+        "label": "Mounting Type",
+        "value": "Built-in"
+      },
+      {
+        "label": "Plug Type"
+      },
+      {
+        "label": "Size",
+        "value": "33-7/16 in H x 23-7/8 in W x 22-5/8 in D"
+      },
+      {
+        "label": "Depth With Door Open",
+        "value": "50-3/16",
+        "uom": "in"
+      },
+      {
+        "label": "Minimum Height",
+        "value": "33-7/16",
+        "uom": "in"
+      },
+      {
+        "label": "Maximum Height"
+      },
+      {
+        "label": "Sound Level",
+        "value": "41",
+        "uom": "dBA"
+      },
+      {
+        "label": "Material",
+        "value": "Stainless Steel"
+      },
+      {
+        "label": "Color",
+        "value": "Stainless Steel"
+      },
+      {
+        "label": "Additional Information",
+        "value": "Folding Tines, Leak Detection System, Moisture Repellent Silverware Basket, Normal Cycle, Quick Wash Cycle, Sani Rinse Option, Sensor Cycle, Triple Wash Spray"
+      }
+    ]
+  },
+  {
+    "row_index": 2,
+    "input": {
+      "PART_NUMBER": "25286157",
+      "Dept": "Appliances",
+      "Class": "Large Appliances",
+      "Fine": "Dishwashers",
+      "SKU - MY_PART_NUMBER": "1516611",
+      "Mfg_Part_Num": "PDD415PYYFS",
+      "Part_Desc": "PDD415PYYFS GE Dishwasher SS",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Appliance Dealers Cooperative (APPDE)"
+    },
+    "delivery_selected": {
+      "Product Name": "Double Drawer Dishwasher",
+      "MANUFACTURER_NAME": "Haier",
+      "BRAND_NAME": "Profile™",
+      "MANUFACTURER_PART_NUMBER": "PDD415PYYFS",
+      "SHORT_DESC": "Profile™ PDD415PYYFS Double Drawer Dishwasher, Built-in Mounting, 6-Wash Cycle, Steel, Stainless Steel",
+      "LONG_DESC1": "Profile™ Double Drawer Dishwasher, 6 Wash Cycles, 120 V, 9.4 A, Built-in Mounting, 34 in H x 23.8125 in W x 22.562 in D, 21-9/16 in Depth With Door Open, 34 in Minimum Height, 36-3/8 in Maximum Height, 45 dBA Sound Level, Steel, Stainless Steel, Additional Information: Alerts and More, Connect to Wi-Fi For Real-Time Feedback, Optimized Performance",
+      "MOBILE_DESC": "Haier Profile, Double Drawer Dishwasher, PDD415PYYFS, Built-in Mounting",
+      "Warranty": "Limited",
+      "Specification Sheet": "GE_Appliances_PDD415PYYFS_Specification_Sheet.pdf",
+      "Instruction/Installation Manual": "GE_Appliances_PDD415PYYFS_Instruction_Installation_Manual.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Model"
+      },
+      {
+        "label": "Number of Wash Cycles",
+        "value": "6"
+      },
+      {
+        "label": "Voltage Rating",
+        "value": "120",
+        "uom": "V"
+      },
+      {
+        "label": "Amperage Rating",
+        "value": "9.4",
+        "uom": "A"
+      },
+      {
+        "label": "Mounting Type",
+        "value": "Built-in"
+      },
+      {
+        "label": "Plug Type"
+      },
+      {
+        "label": "Size",
+        "value": "34 in H x 23.8125 in W x 22.562 in D"
+      },
+      {
+        "label": "Depth With Door Open",
+        "value": "21-9/16",
+        "uom": "in"
+      },
+      {
+        "label": "Minimum Height",
+        "value": "34",
+        "uom": "in"
+      },
+      {
+        "label": "Maximum Height",
+        "value": "36-3/8",
+        "uom": "in"
+      },
+      {
+        "label": "Sound Level",
+        "value": "45",
+        "uom": "dBA"
+      },
+      {
+        "label": "Material",
+        "value": "Steel"
+      },
+      {
+        "label": "Color",
+        "value": "Stainless Steel"
+      },
+      {
+        "label": "Additional Information",
+        "value": "Alerts and More, Connect to Wi-Fi For Real-Time Feedback, Optimized Performance"
+      }
+    ]
+  },
+  {
+    "row_index": 3,
+    "input": {
+      "PART_NUMBER": "20877780",
+      "Dept": "Appliances",
+      "Class": "Large Appliances",
+      "Fine": "Dryers",
+      "SKU - MY_PART_NUMBER": "1507395",
+      "Mfg_Part_Num": "DR7004BE",
+      "Part_Desc": "DR7004BE SQ Elect Dryer Bk",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Appliance Dealers Cooperative (APPDE)"
+    },
+    "delivery_selected": {
+      "Product Name": "Sanitizing Electric Dryer",
+      "MANUFACTURER_NAME": "Alliance Laundry Systems LLC",
+      "BRAND_NAME": "Speed Queen®",
+      "MANUFACTURER_PART_NUMBER": "DR7004BE",
+      "SHORT_DESC": "Speed Queen® ADEE9RYS178TB01 DR7004BE Sanitizing Electric Dryer, 7 cu-ft Capacity, Matte Black, 208/240 V",
+      "LONG_DESC1": "Speed Queen® Sanitizing Electric Dryer, DR7 Series, Model: ADEE9RYS178TB01, 7 cu-ft Capacity, 208/240 V, 30 A, 5350 W, 1/3 hp, 60 Hz, Galvanized Drum, Electric Fuel, 51-1/2 in Depth With Door Open, 10 Cycles, 4 Temperature Setting, Matte Black, 42-3/4 in H x 26-7/8 in W x 28 in D, Additional Information: Adaptive Cool-Down Technology, Cylinder Light, Durable 3-Coat Finish, Eco Dry, End-of-Cycle Signal, 220 cfm Heavy-Duty Fan, Lint Filter Guard, Moisture Sensor, Multiple Vent Options, Time Remaining Display, Up-Front Lint Filter",
+      "MOBILE_DESC": "Alliance Laundry Systems LLC Speed Queen, Sanitizing Electric Dryer, DR7004BE",
+      "Warranty": "7 Year Labor and Parts",
+      "WEIGHT": "136.0",
+      "WEIGHT_UOM": "lb",
+      "Product Image": "Speed_Queen_DR7004BE.jpg",
+      "Instruction/Installation Manual": "Speed_Queen_DR5004WG_Instruction_Installation_Manual.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "DR7 Series"
+      },
+      {
+        "label": "Model",
+        "value": "ADEE9RYS178TB01"
+      },
+      {
+        "label": "Capacity",
+        "value": "7",
+        "uom": "cu-ft"
+      },
+      {
+        "label": "Voltage Rating",
+        "value": "208/240",
+        "uom": "V"
+      },
+      {
+        "label": "Amperage Rating",
+        "value": "30",
+        "uom": "A"
+      },
+      {
+        "label": "Power Rating",
+        "value": "5350",
+        "uom": "W"
+      },
+      {
+        "label": "HP Rating",
+        "value": "1/3",
+        "uom": "hp"
+      },
+      {
+        "label": "Frequency Rating",
+        "value": "60",
+        "uom": "Hz"
+      },
+      {
+        "label": "Phase"
+      },
+      {
+        "label": "Rotational Speed"
+      },
+      {
+        "label": "BTU Rating"
+      },
+      {
+        "label": "Drum Type",
+        "value": "Galvanized"
+      },
+      {
+        "label": "Fuel Type",
+        "value": "Electric"
+      },
+      {
+        "label": "Depth With Door Open",
+        "value": "51-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Height With Lid Open"
+      },
+      {
+        "label": "Number of Cycles",
+        "value": "10"
+      },
+      {
+        "label": "Number of Temperature Setting",
+        "value": "4"
+      },
+      {
+        "label": "Color",
+        "value": "Matte Black"
+      },
+      {
+        "label": "Dimensions",
+        "value": "42-3/4 in H x 26-7/8 in W x 28 in D"
+      },
+      {
+        "label": "Additional Information",
+        "value": "Adaptive Cool-Down Technology, Cylinder Light, Durable 3-Coat Finish, Eco Dry, End-of-Cycle Signal, 220 cfm Heavy-Duty Fan, Lint Filter Guard, Moisture Sensor, Multiple Vent Options, Time Remaining Display, Up-Front Lint Filter"
+      }
+    ]
+  },
+  {
+    "row_index": 18,
+    "input": {
+      "PART_NUMBER": "25285333",
+      "Dept": "Lumber and Building Materials",
+      "Class": "Decking - All Trex",
+      "Fine": "Trex - Select Railing",
+      "SKU - MY_PART_NUMBER": "1508485",
+      "Mfg_Part_Num": "543302126",
+      "Part_Desc": "6' Wh Select T-Rail Kit Horiz - w/Sq Composite Balusters",
+      "E1_Brand": "TREX",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "U S Lumber (3073)"
+    },
+    "delivery_selected": {
+      "Product Name": "T-Rail Kit",
+      "MANUFACTURER_NAME": "Trex Company, Inc",
+      "BRAND_NAME": "Trex®",
+      "MANUFACTURER_PART_NUMBER": "543302126",
+      "SHORT_DESC": "Trex® Select® 543302126 T-Rail Kit, 6 ft L Rail, 36 in W Rail, Composite Rail, White Rail",
+      "LONG_DESC1": "Trex® T-Rail Kit, T-Top Rail Profile, 6 ft Rail Length, 36 in Rail Width, Composite Rail, White Rail, Square, Balusters/Spindles Diameter: 1 in, Balusters/Spindles Length: 32 in, Balusters/Spindles Material: Composite, Balusters/Spindles Color: White, Horizontal Installation",
+      "MOBILE_DESC": "Trex, T-Rail Kit, 543302126, 6ft L Rail, 36in W Rail, Composite Rail",
+      "Product Image": "Trex_543302126.jpg"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Rail Profile Type",
+        "value": "T-Top"
+      },
+      {
+        "label": "Rail Length",
+        "value": "6",
+        "uom": "ft"
+      },
+      {
+        "label": "Rail Width",
+        "value": "36",
+        "uom": "in"
+      },
+      {
+        "label": "Rail Material",
+        "value": "Composite"
+      },
+      {
+        "label": "Rail Color",
+        "value": "White"
+      },
+      {
+        "label": "Balusters/Spindles Design",
+        "value": "Square"
+      },
+      {
+        "label": "Balusters/Spindles Top Style"
+      },
+      {
+        "label": "Balusters/Spindles Diameter",
+        "value": "1",
+        "uom": "in"
+      },
+      {
+        "label": "Balusters/Spindles Length",
+        "value": "32",
+        "uom": "in"
+      },
+      {
+        "label": "Balusters/Spindles Material",
+        "value": "Composite"
+      },
+      {
+        "label": "Balusters/Spindles Color",
+        "value": "White"
+      },
+      {
+        "label": "Installation Type",
+        "value": "Horizontal"
+      },
+      {
+        "label": "Number of Pieces"
+      },
+      {
+        "label": "Additional Information"
+      }
+    ]
+  },
+  {
+    "row_index": 19,
+    "input": {
+      "PART_NUMBER": "25285335",
+      "Dept": "Lumber and Building Materials",
+      "Class": "Decking - All Trex",
+      "Fine": "Trex - Select Railing",
+      "SKU - MY_PART_NUMBER": "1508487",
+      "Mfg_Part_Num": "543302146",
+      "Part_Desc": "8' Wh Select T-Rail Kit Horiz - w/Sq Composite Balusters",
+      "E1_Brand": "TREX",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "U S Lumber (3073)"
+    },
+    "delivery_selected": {
+      "Product Name": "T-Rail Kit",
+      "MANUFACTURER_NAME": "Trex Company, Inc",
+      "BRAND_NAME": "Trex®",
+      "MANUFACTURER_PART_NUMBER": "543302146",
+      "SHORT_DESC": "Trex® Select® 543302146 T-Rail Kit, 8 ft L Rail, 36 in W Rail, Composite Rail, White Rail",
+      "LONG_DESC1": "Trex® T-Rail Kit, T-Top Rail Profile, 8 ft Rail Length, 36 in Rail Width, Composite Rail, White Rail, Square, Balusters/Spindles Diameter: 1 in, Balusters/Spindles Length: 32 in, Balusters/Spindles Material: Composite, Balusters/Spindles Color: White, Horizontal Installation",
+      "MOBILE_DESC": "Trex, T-Rail Kit, 543302146, 8ft L Rail, 36in W Rail, Composite Rail",
+      "Product Image": "Trex_543302126.jpg"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Rail Profile Type",
+        "value": "T-Top"
+      },
+      {
+        "label": "Rail Length",
+        "value": "8",
+        "uom": "ft"
+      },
+      {
+        "label": "Rail Width",
+        "value": "36",
+        "uom": "in"
+      },
+      {
+        "label": "Rail Material",
+        "value": "Composite"
+      },
+      {
+        "label": "Rail Color",
+        "value": "White"
+      },
+      {
+        "label": "Balusters/Spindles Design",
+        "value": "Square"
+      },
+      {
+        "label": "Balusters/Spindles Top Style"
+      },
+      {
+        "label": "Balusters/Spindles Diameter",
+        "value": "1",
+        "uom": "in"
+      },
+      {
+        "label": "Balusters/Spindles Length",
+        "value": "32",
+        "uom": "in"
+      },
+      {
+        "label": "Balusters/Spindles Material",
+        "value": "Composite"
+      },
+      {
+        "label": "Balusters/Spindles Color",
+        "value": "White"
+      },
+      {
+        "label": "Installation Type",
+        "value": "Horizontal"
+      },
+      {
+        "label": "Number of Pieces"
+      },
+      {
+        "label": "Additional Information"
+      }
+    ]
+  },
+  {
+    "row_index": 20,
+    "input": {
+      "PART_NUMBER": "25285814",
+      "Dept": "Lumber and Building Materials",
+      "Class": "Decking - All Trex",
+      "Fine": "Trex - Select Railing",
+      "SKU - MY_PART_NUMBER": "1513797",
+      "Mfg_Part_Num": "543300256",
+      "Part_Desc": "6' Black Select Classic Horiz  - Rail w/Rnd Black Alum Baluster",
+      "E1_Brand": "TREX",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Boise Cascade Building Materials (BOICA)"
+    },
+    "delivery_selected": {
+      "Product Name": "Rail Kit",
+      "MANUFACTURER_NAME": "Trex Company, Inc",
+      "BRAND_NAME": "Trex®",
+      "MANUFACTURER_PART_NUMBER": "543300256",
+      "SHORT_DESC": "Trex® 543300256 Rail Kit, 6 ft L Rail, 36 in W Rail, Composite Rail, White Rail, Round Balusters/Spindles Design",
+      "LONG_DESC1": "Trex® Rail Kit, 6 ft Rail Length, 36 in Rail Width, Composite Rail, White Rail, Round, Balusters/Spindles Diameter: 3/4 in, Balusters/Spindles Length: 30-1/4 in, Balusters/Spindles Material: Aluminum, Balusters/Spindles Color: Black, Horizontal Installation, Additional Information: Trex Select® Classic Collection",
+      "MOBILE_DESC": "Trex, Rail Kit, 543300256, 6ft L Rail, 36in W Rail, Composite Rail",
+      "Product Image": "Trex_543300256.jpg"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Rail Profile Type"
+      },
+      {
+        "label": "Rail Length",
+        "value": "6",
+        "uom": "ft"
+      },
+      {
+        "label": "Rail Width",
+        "value": "36",
+        "uom": "in"
+      },
+      {
+        "label": "Rail Material",
+        "value": "Composite"
+      },
+      {
+        "label": "Rail Color",
+        "value": "White"
+      },
+      {
+        "label": "Balusters/Spindles Design",
+        "value": "Round"
+      },
+      {
+        "label": "Balusters/Spindles Top Style"
+      },
+      {
+        "label": "Balusters/Spindles Diameter",
+        "value": "3/4",
+        "uom": "in"
+      },
+      {
+        "label": "Balusters/Spindles Length",
+        "value": "30-1/4",
+        "uom": "in"
+      },
+      {
+        "label": "Balusters/Spindles Material",
+        "value": "Aluminum"
+      },
+      {
+        "label": "Balusters/Spindles Color",
+        "value": "Black"
+      },
+      {
+        "label": "Installation Type",
+        "value": "Horizontal"
+      },
+      {
+        "label": "Number of Pieces"
+      },
+      {
+        "label": "Additional Information",
+        "value": "Trex Select® Classic Collection"
+      }
+    ]
+  },
+  {
+    "row_index": 21,
+    "input": {
+      "PART_NUMBER": "25285816",
+      "Dept": "Lumber and Building Materials",
+      "Class": "Decking - All Trex",
+      "Fine": "Trex - Select Railing",
+      "SKU - MY_PART_NUMBER": "1513799",
+      "Mfg_Part_Num": "543300276",
+      "Part_Desc": "8' Black Select Classic Horiz  - Rail w/Rnd Black Alum Baluster",
+      "E1_Brand": "TREX",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Boise Cascade Building Materials (BOICA)"
+    },
+    "delivery_selected": {
+      "Product Name": "Rail Kit",
+      "MANUFACTURER_NAME": "Trex Company, Inc",
+      "BRAND_NAME": "Trex®",
+      "MANUFACTURER_PART_NUMBER": "543300276",
+      "SHORT_DESC": "Trex® 543300276 Rail Kit, 8 ft L Rail, 36 in W Rail, Composite Rail, White Rail, Round Balusters/Spindles Design",
+      "LONG_DESC1": "Trex® Rail Kit, 8 ft Rail Length, 36 in Rail Width, Composite Rail, White Rail, Round, Balusters/Spindles Diameter: 3/4 in, Balusters/Spindles Length: 30-1/4 in, Balusters/Spindles Material: Aluminum, Balusters/Spindles Color: Black, Horizontal Installation, Additional Information: Trex Select® Classic Collection",
+      "MOBILE_DESC": "Trex, Rail Kit, 543300276, 8ft L Rail, 36in W Rail, Composite Rail",
+      "Product Image": "Trex_543300256.jpg"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Rail Profile Type"
+      },
+      {
+        "label": "Rail Length",
+        "value": "8",
+        "uom": "ft"
+      },
+      {
+        "label": "Rail Width",
+        "value": "36",
+        "uom": "in"
+      },
+      {
+        "label": "Rail Material",
+        "value": "Composite"
+      },
+      {
+        "label": "Rail Color",
+        "value": "White"
+      },
+      {
+        "label": "Balusters/Spindles Design",
+        "value": "Round"
+      },
+      {
+        "label": "Balusters/Spindles Top Style"
+      },
+      {
+        "label": "Balusters/Spindles Diameter",
+        "value": "3/4",
+        "uom": "in"
+      },
+      {
+        "label": "Balusters/Spindles Length",
+        "value": "30-1/4",
+        "uom": "in"
+      },
+      {
+        "label": "Balusters/Spindles Material",
+        "value": "Aluminum"
+      },
+      {
+        "label": "Balusters/Spindles Color",
+        "value": "Black"
+      },
+      {
+        "label": "Installation Type",
+        "value": "Horizontal"
+      },
+      {
+        "label": "Number of Pieces"
+      },
+      {
+        "label": "Additional Information",
+        "value": "Trex Select® Classic Collection"
+      }
+    ]
+  },
+  {
+    "row_index": 27,
+    "input": {
+      "PART_NUMBER": "19871794",
+      "Dept": "Windows and Doors",
+      "Class": "Exterior Doors",
+      "Fine": "Access Doors",
+      "SKU - MY_PART_NUMBER": "19411",
+      "Mfg_Part_Num": "27233",
+      "Part_Desc": "24x48 WH Attic Access Door",
+      "E1_Brand": "AJM",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "A J Manufacturing Inc (AJMAN)"
+    },
+    "delivery_selected": {
+      "Product Name": "Attic Access Door",
+      "MANUFACTURER_NAME": "A-J Manufacturing Company",
+      "BRAND_NAME": "AJ MFG",
+      "MANUFACTURER_PART_NUMBER": "27233",
+      "SHORT_DESC": "AJ MFG 27233 Attic Access Door, 24 in W Door, 48 in H Door, White, Polystyrene/Steel Door",
+      "LONG_DESC1": "AJ MFG Attic Access Door, 24 in Door Width, 48 in Door Height, 1 in Door Thickness, 22-7/16 in Opening Width, 46-7/16 in Opening Height, White, Polyester-Painted, 24 ga Gauge, R-Value: R6.5, Polystyrene/Steel Door, Aluminum Frame, Polystyrene Insulation, Fixed Pin Hinge, Additional Information: Egress Pull Cord",
+      "MOBILE_DESC": "AJ MFG, Attic Access Door, 27233, 24in W Door, 48in H Door, White",
+      "Product Image": "AJ_MFG_27233_RI.jpg",
+      "Specification Sheet": "AJ_MFG_27233_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Door Width",
+        "value": "24",
+        "uom": "in"
+      },
+      {
+        "label": "Door Height",
+        "value": "48",
+        "uom": "in"
+      },
+      {
+        "label": "Door Thickness",
+        "value": "1",
+        "uom": "in"
+      },
+      {
+        "label": "Opening Width",
+        "value": "22-7/16",
+        "uom": "in"
+      },
+      {
+        "label": "Opening Height",
+        "value": "46-7/16",
+        "uom": "in"
+      },
+      {
+        "label": "Color",
+        "value": "White"
+      },
+      {
+        "label": "Finish",
+        "value": "Polyester-Painted"
+      },
+      {
+        "label": "Gauge",
+        "value": "24",
+        "uom": "ga"
+      },
+      {
+        "label": "R-Value",
+        "value": "R6.5"
+      },
+      {
+        "label": "Door Material",
+        "value": "Polystyrene/Steel"
+      },
+      {
+        "label": "Frame Material",
+        "value": "Aluminum"
+      },
+      {
+        "label": "Insulation Material",
+        "value": "Polystyrene"
+      },
+      {
+        "label": "Handle Type"
+      },
+      {
+        "label": "Locking Type"
+      },
+      {
+        "label": "Hinge Type",
+        "value": "Fixed Pin"
+      },
+      {
+        "label": "Additional Information",
+        "value": "Egress Pull Cord"
+      }
+    ]
+  },
+  {
+    "row_index": 28,
+    "input": {
+      "PART_NUMBER": "25286327",
+      "Dept": "Windows and Doors",
+      "Class": "Vinyl / Alum Windows / Doors",
+      "Fine": "United Windows",
+      "SKU - MY_PART_NUMBER": "1517602",
+      "Mfg_Part_Num": "1517602",
+      "Part_Desc": "6068R Gliding Patio Dr 4500 United Blk Ext/WH Int LowE Arg w/J",
+      "E1_Brand": "United Window & Door",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "United Window & Door Manufacturing (UNIWI)"
+    },
+    "delivery_selected": {
+      "Product Name": "Sliding Patio Door",
+      "MANUFACTURER_NAME": "United Window & Door",
+      "BRAND_NAME": "United Window & Door",
+      "MANUFACTURER_PART_NUMBER": "1517602",
+      "SHORT_DESC": "United Window & Door 4500 Series 1517602 Sliding Patio Door With Low-E, Argon, 71-1/2 in W Door, 79-1/2 in H Door",
+      "LONG_DESC1": "United Window & Door Sliding Patio Door, 4500 Series, 71-1/2 in Door Width, 79-1/2 in Door Height, 72 in Opening Width, 80 in Opening Height, Black/White Door, Vinyl Door, Vinyl Frame, Right Door Handing, Number of Panels/Lites: 2, Nailing Fin Panel, Tempered Glass, Solid Core, 1-Point Mortise Locking, Additional Information: 5-1/16 in D Frame, DP-50 Structural Rating, Dual Corrosion-Resistant Rollers, Dual-Walled Sill Tower, Fiberglass Mesh Screen, Fusion Welded Heavy-Duty Vinyl, Multi-Chambered Frame Design, Stainless Steel Ball Bearing Rollers",
+      "MOBILE_DESC": "United Window & Door, Sliding Patio Door, 4500 Series, 1517602, Vinyl Door",
+      "Warranty": "Limited Lifetime",
+      "Product Image": "United_Window_Door_1517602_RI.jpg",
+      "Specification Sheet": "United_Window_Door_1517602_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "4500 Series"
+      },
+      {
+        "label": "Door Width",
+        "value": "71-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Door Height",
+        "value": "79-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Door Thickness"
+      },
+      {
+        "label": "Opening Width",
+        "value": "72",
+        "uom": "in"
+      },
+      {
+        "label": "Opening Height",
+        "value": "80",
+        "uom": "in"
+      },
+      {
+        "label": "Door Color",
+        "value": "Black/White"
+      },
+      {
+        "label": "Door Finish"
+      },
+      {
+        "label": "Door Material",
+        "value": "Vinyl"
+      },
+      {
+        "label": "Frame Material",
+        "value": "Vinyl"
+      },
+      {
+        "label": "Door Handing",
+        "value": "Right"
+      },
+      {
+        "label": "Texture Type"
+      },
+      {
+        "label": "Number of Panels/Lites",
+        "value": "2"
+      },
+      {
+        "label": "Panel Type",
+        "value": "Nailing Fin"
+      },
+      {
+        "label": "Glass Type",
+        "value": "Tempered"
+      },
+      {
+        "label": "Core Type",
+        "value": "Solid"
+      },
+      {
+        "label": "Handle Type"
+      },
+      {
+        "label": "Locking Type",
+        "value": "1-Point Mortise"
+      },
+      {
+        "label": "Hinge Type"
+      },
+      {
+        "label": "Paintable/Stainable"
+      },
+      {
+        "label": "Additional Information",
+        "value": "5-1/16 in D Frame, DP-50 Structural Rating, Dual Corrosion-Resistant Rollers, Dual-Walled Sill Tower, Fiberglass Mesh Screen, Fusion Welded Heavy-Duty Vinyl, Multi-Chambered Frame Design, Stainless Steel Ball Bearing Rollers"
+      }
+    ]
+  },
+  {
+    "row_index": 29,
+    "input": {
+      "PART_NUMBER": "25286328",
+      "Dept": "Windows and Doors",
+      "Class": "Vinyl / Alum Windows / Doors",
+      "Fine": "United Windows",
+      "SKU - MY_PART_NUMBER": "1517603",
+      "Mfg_Part_Num": "1517603",
+      "Part_Desc": "6068L Gliding Patio Dr 4500 United Blk Ext/WH Int LowE Arg w/J",
+      "E1_Brand": "United Window & Door",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "United Window & Door Manufacturing (UNIWI)"
+    },
+    "delivery_selected": {
+      "Product Name": "Sliding Patio Door",
+      "MANUFACTURER_NAME": "United Window & Door",
+      "BRAND_NAME": "United Window & Door",
+      "MANUFACTURER_PART_NUMBER": "1517603",
+      "SHORT_DESC": "United Window & Door 4500 Series 1517603 Sliding Patio Door With Low-E, Argon, 71-1/2 in W Door, 79-1/2 in H Door",
+      "LONG_DESC1": "United Window & Door Sliding Patio Door, 4500 Series, 71-1/2 in Door Width, 79-1/2 in Door Height, 72 in Opening Width, 80 in Opening Height, Black/White Door, Vinyl Door, Vinyl Frame, Left Door Handing, Number of Panels/Lites: 2, Nailing Fin Panel, Tempered Glass, Solid Core, 1-Point Mortise Locking, Additional Information: 5-1/16 in D Frame, DP-50 Structural Rating, Dual Corrosion-Resistant Rollers, Dual-Walled Sill Tower, Fiberglass Mesh Screen, Fusion Welded Heavy-Duty Vinyl, Multi-Chambered Frame Design, Stainless Steel Ball Bearing Rollers",
+      "MOBILE_DESC": "United Window & Door, Sliding Patio Door, 4500 Series, 1517603, Vinyl Door",
+      "Warranty": "Limited Lifetime",
+      "Product Image": "United_Window_Door_1517602_RI.jpg",
+      "Specification Sheet": "United_Window_Door_1517602_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "4500 Series"
+      },
+      {
+        "label": "Door Width",
+        "value": "71-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Door Height",
+        "value": "79-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Door Thickness"
+      },
+      {
+        "label": "Opening Width",
+        "value": "72",
+        "uom": "in"
+      },
+      {
+        "label": "Opening Height",
+        "value": "80",
+        "uom": "in"
+      },
+      {
+        "label": "Door Color",
+        "value": "Black/White"
+      },
+      {
+        "label": "Door Finish"
+      },
+      {
+        "label": "Door Material",
+        "value": "Vinyl"
+      },
+      {
+        "label": "Frame Material",
+        "value": "Vinyl"
+      },
+      {
+        "label": "Door Handing",
+        "value": "Left"
+      },
+      {
+        "label": "Texture Type"
+      },
+      {
+        "label": "Number of Panels/Lites",
+        "value": "2"
+      },
+      {
+        "label": "Panel Type",
+        "value": "Nailing Fin"
+      },
+      {
+        "label": "Glass Type",
+        "value": "Tempered"
+      },
+      {
+        "label": "Core Type",
+        "value": "Solid"
+      },
+      {
+        "label": "Handle Type"
+      },
+      {
+        "label": "Locking Type",
+        "value": "1-Point Mortise"
+      },
+      {
+        "label": "Hinge Type"
+      },
+      {
+        "label": "Paintable/Stainable"
+      },
+      {
+        "label": "Additional Information",
+        "value": "5-1/16 in D Frame, DP-50 Structural Rating, Dual Corrosion-Resistant Rollers, Dual-Walled Sill Tower, Fiberglass Mesh Screen, Fusion Welded Heavy-Duty Vinyl, Multi-Chambered Frame Design, Stainless Steel Ball Bearing Rollers"
+      }
+    ]
+  },
+  {
+    "row_index": 30,
+    "input": {
+      "PART_NUMBER": "25286329",
+      "Dept": "Windows and Doors",
+      "Class": "Vinyl / Alum Windows / Doors",
+      "Fine": "United Windows",
+      "SKU - MY_PART_NUMBER": "1517604",
+      "Mfg_Part_Num": "1517604",
+      "Part_Desc": "6068L Gliding Patio Dr 4500 United White LowE Arg w/J",
+      "E1_Brand": "United Window & Door",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "United Window & Door Manufacturing (UNIWI)"
+    },
+    "delivery_selected": {
+      "Product Name": "Sliding Patio Door",
+      "MANUFACTURER_NAME": "United Window & Door",
+      "BRAND_NAME": "United Window & Door",
+      "MANUFACTURER_PART_NUMBER": "1517604",
+      "SHORT_DESC": "United Window & Door 4500 Series 1517604 Sliding Patio Door With Low-E, Argon, 71-1/2 in W Door, 79-1/2 in H Door",
+      "LONG_DESC1": "United Window & Door Sliding Patio Door, 4500 Series, 71-1/2 in Door Width, 79-1/2 in Door Height, 0.075 in Door Thickness, 72 in Opening Width, 80 in Opening Height, White Door, Vinyl Door, Vinyl Frame, Left Door Handing, Number of Panels/Lites: 2, Nailing Fin Panel, Tempered Glass, Solid Core, 1-Point Mortise Locking, Additional Information: 5-1/16 in D Frame, DP-50 Structural Rating, Dual Corrosion-Resistant Rollers, Dual-Walled Sill Tower, Fiberglass Mesh Screen, Fusion Welded Heavy-Duty Vinyl, Multi-Chambered Frame Design, Stainless Steel Ball Bearing Rollers",
+      "MOBILE_DESC": "United Window & Door, Sliding Patio Door, 4500 Series, 1517604, White Door",
+      "Warranty": "Limited Lifetime",
+      "Product Image": "United_Window_Door_1517604_RI.jpg",
+      "Specification Sheet": "United_Window_Door_1517602_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "4500 Series"
+      },
+      {
+        "label": "Door Width",
+        "value": "71-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Door Height",
+        "value": "79-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Door Thickness",
+        "value": "0.075",
+        "uom": "in"
+      },
+      {
+        "label": "Opening Width",
+        "value": "72",
+        "uom": "in"
+      },
+      {
+        "label": "Opening Height",
+        "value": "80",
+        "uom": "in"
+      },
+      {
+        "label": "Door Color",
+        "value": "White"
+      },
+      {
+        "label": "Door Finish"
+      },
+      {
+        "label": "Door Material",
+        "value": "Vinyl"
+      },
+      {
+        "label": "Frame Material",
+        "value": "Vinyl"
+      },
+      {
+        "label": "Door Handing",
+        "value": "Left"
+      },
+      {
+        "label": "Texture Type"
+      },
+      {
+        "label": "Number of Panels/Lites",
+        "value": "2"
+      },
+      {
+        "label": "Panel Type",
+        "value": "Nailing Fin"
+      },
+      {
+        "label": "Glass Type",
+        "value": "Tempered"
+      },
+      {
+        "label": "Core Type",
+        "value": "Solid"
+      },
+      {
+        "label": "Handle Type"
+      },
+      {
+        "label": "Locking Type",
+        "value": "1-Point Mortise"
+      },
+      {
+        "label": "Hinge Type"
+      },
+      {
+        "label": "Paintable/Stainable"
+      },
+      {
+        "label": "Additional Information",
+        "value": "5-1/16 in D Frame, DP-50 Structural Rating, Dual Corrosion-Resistant Rollers, Dual-Walled Sill Tower, Fiberglass Mesh Screen, Fusion Welded Heavy-Duty Vinyl, Multi-Chambered Frame Design, Stainless Steel Ball Bearing Rollers"
+      }
+    ]
+  },
+  {
+    "row_index": 39,
+    "input": {
+      "PART_NUMBER": "22117131",
+      "Dept": "Electrical",
+      "Class": "12 Volt Items",
+      "Fine": "Battery Chargers",
+      "SKU - MY_PART_NUMBER": "575902",
+      "Mfg_Part_Num": "SL1672",
+      "Part_Desc": "SL1672 Jumpstart & Pwr Supply",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "Schumacher",
+      "Part_Manuf": "-"
+    },
+    "delivery_selected": {
+      "Product Name": "Battery Jump Starter",
+      "MANUFACTURER_NAME": "Schumacher Electric Corporation",
+      "BRAND_NAME": "Schumacher®",
+      "MANUFACTURER_PART_NUMBER": "SL1672",
+      "SHORT_DESC": "Schumacher® SL1672 Battery Jump Starter, Manual, Lithium-Ion Polymer Battery, 23.68 Ah Battery Capacity, 1000 A Peak",
+      "LONG_DESC1": "Schumacher® Battery Jump Starter, Manual, Lithium-Ion Polymer Battery, 12 V Battery, 23.68 Ah Battery, 5 V, 12 V Input, 3 A Input, 1.5 A, 2 A Charging Current, 1000 A Peak Current, USB Charger, 2 to 3 hr Charge, USB-A Output, USB-C Input, USB-C Output, Wireless Charging Pad, 10 AWG Cable, 18 in Cable Length, Non-Sparking Cable Clamp, 4 Batteries, -4 to 122 deg F Operating Temperature, 3.43 in L x 1.42 in W x 6.98 in H",
+      "MOBILE_DESC": "Schumacher, Battery Jump Starter, SL1672, Manual, 23.68Ah Battery Capacity",
+      "Product Image": "Schumacher_SL1672.jpg",
+      "Instruction/Installation Manual": "Schumacher_SL1672_Instruction_Installation_Manual.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Automatic/Manual",
+        "value": "Manual"
+      },
+      {
+        "label": "Battery Type",
+        "value": "Lithium-Ion Polymer"
+      },
+      {
+        "label": "Battery Voltage",
+        "value": "12",
+        "uom": "V"
+      },
+      {
+        "label": "Battery Capacity",
+        "value": "23.68",
+        "uom": "Ah"
+      },
+      {
+        "label": "Input Voltage",
+        "value": "5 V, 12 V"
+      },
+      {
+        "label": "Input Current",
+        "value": "3",
+        "uom": "A"
+      },
+      {
+        "label": "Charging Current",
+        "value": "1.5 A, 2 A"
+      },
+      {
+        "label": "Peak Current",
+        "value": "1000",
+        "uom": "A"
+      },
+      {
+        "label": "Maintaining Current"
+      },
+      {
+        "label": "Cold Cranking Amperage Rating"
+      },
+      {
+        "label": "Charger Type",
+        "value": "USB"
+      },
+      {
+        "label": "Charge Time",
+        "value": "2 to 3",
+        "uom": "hr"
+      },
+      {
+        "label": "Interface/Ports",
+        "value": "USB-A Output, USB-C Input, USB-C Output, Wireless Charging Pad"
+      },
+      {
+        "label": "Cable Gauge",
+        "value": "10",
+        "uom": "AWG"
+      },
+      {
+        "label": "Cable Length",
+        "value": "18",
+        "uom": "in"
+      },
+      {
+        "label": "Cable Clamp Type",
+        "value": "Non-Sparking"
+      },
+      {
+        "label": "Number of Batteries",
+        "value": "4"
+      },
+      {
+        "label": "Power Cord Length"
+      },
+      {
+        "label": "Operating Temperature",
+        "value": "-4 to 122",
+        "uom": "deg F"
+      },
+      {
+        "label": "Material"
+      },
+      {
+        "label": "Color"
+      },
+      {
+        "label": "Dimensions",
+        "value": "3.43 in L x 1.42 in W x 6.98 in H"
+      },
+      {
+        "label": "Additional Information"
+      }
+    ]
+  },
+  {
+    "row_index": 40,
+    "input": {
+      "PART_NUMBER": "22098711",
+      "Dept": "Electrical",
+      "Class": "Wire Devices",
+      "Fine": "Wall Plates",
+      "SKU - MY_PART_NUMBER": "508070",
+      "Mfg_Part_Num": "G1941-UPC",
+      "Part_Desc": "G1941UPC 4\" Sq Cover Sw/Outlet",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "Southwire",
+      "Part_Manuf": "Southwire/g Turner (6603)"
+    },
+    "delivery_selected": {
+      "Product Name": "Industrial Surface Cover",
+      "MANUFACTURER_NAME": "Southwire Company, LLC",
+      "BRAND_NAME": "Southwire®",
+      "MANUFACTURER_PART_NUMBER": "G1941-UPC",
+      "SHORT_DESC": "Southwire® G1941-UPC Industrial Surface Cover, Square, Duplex Receptacle, Toggle Switch Cover, Steel, Galvanized",
+      "LONG_DESC1": "Southwire® Industrial Surface Cover, Duplex Receptacle, Toggle Switch Cover, Square Box, Steel, Galvanized, Silver, 4 in Length, 4 in Width, Additional Information: 1/2 in Raised",
+      "MOBILE_DESC": "Southwire, Industrial Surface Cover, G1941-UPC, Square, Steel, Galvanized",
+      "UPC": "785592526410.0",
+      "Product Image": "Southwire_G1941_UPC.jpg",
+      "Specification Sheet": "Southwire_G1941_UPC_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Cover Type",
+        "value": "Duplex Receptacle, Toggle Switch"
+      },
+      {
+        "label": "Box Type",
+        "value": "Square"
+      },
+      {
+        "label": "Number of Gangs"
+      },
+      {
+        "label": "Material",
+        "value": "Steel"
+      },
+      {
+        "label": "Finish",
+        "value": "Galvanized"
+      },
+      {
+        "label": "Color",
+        "value": "Silver"
+      },
+      {
+        "label": "Length",
+        "value": "4",
+        "uom": "in"
+      },
+      {
+        "label": "Width",
+        "value": "4",
+        "uom": "in"
+      },
+      {
+        "label": "Thickness"
+      },
+      {
+        "label": "Additional Information",
+        "value": "1/2 in Raised"
+      }
+    ]
+  },
+  {
+    "row_index": 41,
+    "input": {
+      "PART_NUMBER": "22098716",
+      "Dept": "Electrical",
+      "Class": "Wire Devices",
+      "Fine": "Electrical Boxes",
+      "SKU - MY_PART_NUMBER": "533084",
+      "Mfg_Part_Num": "G1950-UPC",
+      "Part_Desc": "4x4 2G GFI Box Cover",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "Southwire",
+      "Part_Manuf": "Southwire/g Turner (6603)"
+    },
+    "delivery_selected": {
+      "Product Name": "Industrial Surface Cover",
+      "MANUFACTURER_NAME": "Southwire Company, LLC",
+      "BRAND_NAME": "Southwire®",
+      "MANUFACTURER_PART_NUMBER": "G1950-UPC",
+      "SHORT_DESC": "Southwire® G1950-UPC Industrial Surface Cover, Square, GFCI Receptacle Cover, Steel, Galvanized, 4 in L, 4 in W",
+      "LONG_DESC1": "Southwire® Industrial Surface Cover, GFCI Receptacle Cover, Square Box, Steel, Galvanized, Silver, 4 in Length, 4 in Width, Additional Information: (2) 1/2 in, (2) 3/4 in Bottom Knockout, (2) GFCI, 1/2 in Raised",
+      "MOBILE_DESC": "Southwire, Industrial Surface Cover, G1950-UPC, Square, Steel, Galvanized",
+      "UPC": "785592526502.0",
+      "Product Image": "Southwire_G1950_UPC.jpg",
+      "Specification Sheet": "Southwire_G1941_UPC_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Cover Type",
+        "value": "GFCI Receptacle"
+      },
+      {
+        "label": "Box Type",
+        "value": "Square"
+      },
+      {
+        "label": "Number of Gangs"
+      },
+      {
+        "label": "Material",
+        "value": "Steel"
+      },
+      {
+        "label": "Finish",
+        "value": "Galvanized"
+      },
+      {
+        "label": "Color",
+        "value": "Silver"
+      },
+      {
+        "label": "Length",
+        "value": "4",
+        "uom": "in"
+      },
+      {
+        "label": "Width",
+        "value": "4",
+        "uom": "in"
+      },
+      {
+        "label": "Thickness"
+      },
+      {
+        "label": "Additional Information",
+        "value": "(2) 1/2 in, (2) 3/4 in Bottom Knockout, (2) GFCI, 1/2 in Raised"
+      }
+    ]
+  },
+  {
+    "row_index": 42,
+    "input": {
+      "PART_NUMBER": "22098717",
+      "Dept": "Electrical",
+      "Class": "Wire Devices",
+      "Fine": "Electrical Boxes",
+      "SKU - MY_PART_NUMBER": "533068",
+      "Mfg_Part_Num": "G1951-UPC",
+      "Part_Desc": "4x4 2G GFCI Duplex Box Cover",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "Southwire",
+      "Part_Manuf": "Southwire/g Turner (6603)"
+    },
+    "delivery_selected": {
+      "Product Name": "Industrial Surface Cover",
+      "MANUFACTURER_NAME": "Southwire Company, LLC",
+      "BRAND_NAME": "Southwire®",
+      "MANUFACTURER_PART_NUMBER": "G1951-UPC",
+      "SHORT_DESC": "Southwire® G1951-UPC Industrial Surface Cover, Square, Duplex Receptacle, GFCI Receptacle Cover, Steel, Galvanized",
+      "LONG_DESC1": "Southwire® Industrial Surface Cover, Duplex Receptacle, GFCI Receptacle Cover, Square Box, Steel, Galvanized, Silver, 0.56 in Length, 4 in Width, Additional Information: 1/2 in, 3/4 in Knockout Size, 7 cc Capacity, 1/2 in Raised",
+      "MOBILE_DESC": "Southwire, Industrial Surface Cover, G1951-UPC, Square, Steel, Galvanized",
+      "UPC": "785592526519.0",
+      "Product Image": "Southwire_G1951_UPC.jpg",
+      "Specification Sheet": "Southwire_G1941_UPC_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Cover Type",
+        "value": "Duplex Receptacle, GFCI Receptacle"
+      },
+      {
+        "label": "Box Type",
+        "value": "Square"
+      },
+      {
+        "label": "Number of Gangs"
+      },
+      {
+        "label": "Material",
+        "value": "Steel"
+      },
+      {
+        "label": "Finish",
+        "value": "Galvanized"
+      },
+      {
+        "label": "Color",
+        "value": "Silver"
+      },
+      {
+        "label": "Length",
+        "value": "0.56",
+        "uom": "in"
+      },
+      {
+        "label": "Width",
+        "value": "4",
+        "uom": "in"
+      },
+      {
+        "label": "Thickness"
+      },
+      {
+        "label": "Additional Information",
+        "value": "1/2 in, 3/4 in Knockout Size, 7 cc Capacity, 1/2 in Raised"
+      }
+    ]
+  },
+  {
+    "row_index": 120,
+    "input": {
+      "PART_NUMBER": "21280034",
+      "Dept": "Tools",
+      "Class": "Hand Tools",
+      "Fine": "Templates - Jigs",
+      "SKU - MY_PART_NUMBER": "71433",
+      "Mfg_Part_Num": "TP-1935",
+      "Part_Desc": "TP-1935 Hole Drilling System",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "-"
+    },
+    "delivery_selected": {
+      "Product Name": "Cabinet Hardware and Drilling Jig",
+      "MANUFACTURER_NAME": "True Position Tools",
+      "BRAND_NAME": "True Position Tools®",
+      "MANUFACTURER_PART_NUMBER": "TP-1935",
+      "SHORT_DESC": "True Position Tools® TP-1935 Cabinet Hardware and Drilling Jig, Anodized Aluminum/Stainless Steel/Steel, Anodized",
+      "LONG_DESC1": "True Position Tools® Cabinet Hardware and Drilling Jig, 9-1/2 in Length, 12-1/2 in Width, 2 in Height, Anodized Aluminum/Stainless Steel/Steel, Black, Anodized, For Use With: Cabinet Doors, Drawers, Shaker Drawer Fronts, Additional Information: 38 in Center-to-Center W Handle, Infinite Centering with Center Mark, 42 in Centering (with End Stop), 16 in H Drawer Front Centering, 1/2 in Minimum Door Panel, 1/4 in Minimum Placement From Edge, 25-Hole Shelf Pin Pattern",
+      "MOBILE_DESC": "True Position Tools, Cabinet Hardware and Drilling Jig, TP-1935, Anodized",
+      "Warranty": "Lifetime",
+      "Product Image": "True_Position_Tools_TP_1935.jpg"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series"
+      },
+      {
+        "label": "Style"
+      },
+      {
+        "label": "Length",
+        "value": "9-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Width",
+        "value": "12-1/2",
+        "uom": "in"
+      },
+      {
+        "label": "Height",
+        "value": "2",
+        "uom": "in"
+      },
+      {
+        "label": "Material",
+        "value": "Anodized Aluminum/Stainless Steel/Steel"
+      },
+      {
+        "label": "Color",
+        "value": "Black"
+      },
+      {
+        "label": "Finish",
+        "value": "Anodized"
+      },
+      {
+        "label": "Suitable For Use With",
+        "value": "Cabinet Doors, Drawers, Shaker Drawer Fronts"
+      },
+      {
+        "label": "Additional Information",
+        "value": "38 in Center-to-Center W Handle, Infinite Centering with Center Mark, 42 in Centering (with End Stop), 16 in H Drawer Front Centering, 1/2 in Minimum Door Panel, 1/4 in Minimum Placement From Edge, 25-Hole Shelf Pin Pattern"
+      }
+    ]
+  },
+  {
+    "row_index": 122,
+    "input": {
+      "PART_NUMBER": "24592215",
+      "Dept": "Tools",
+      "Class": "Safety Equipment",
+      "Fine": "Glasses-Goggles-Face Shields",
+      "SKU - MY_PART_NUMBER": "1509093",
+      "Mfg_Part_Num": "XB11PCVS",
+      "Part_Desc": "XB11PCVS Edge Safety Glasses - Photochromic Lense",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Edge Eyewear Inc (EDGSA)"
+    },
+    "delivery_selected": {
+      "Product Name": "Safety Glass",
+      "MANUFACTURER_NAME": "Wolf Peak International",
+      "BRAND_NAME": "EDGE®",
+      "MANUFACTURER_PART_NUMBER": "XB11PCVS",
+      "SHORT_DESC": "EDGE® Brazeau Series XB11PCVS Safety Glass, Anti-Fog, Scratch-Resistant Lens, Vapor Shield Photochromic Lens",
+      "LONG_DESC1": "EDGE® Safety Glass, Brazeau Series, Anti-Fog, Scratch-Resistant Lens, Vapor Shield Lens Coating, Vapor Shield Photochromic Lens, Polycarbonate Lens, 65 mm Lens, Wraparound Frame, Matte Black Frame, Nylon Frame, 44 mm Frame, Edge-Flex Temple, UV Protection Rating: 99.9 %, 14 mm Bridge",
+      "MOBILE_DESC": "Wolf Peak International EDGE, Safety Glass, Brazeau Series, XB11PCVS",
+      "Product Image": "EDGE_XB11PCVS.jpg"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "Brazeau Series"
+      },
+      {
+        "label": "Gender"
+      },
+      {
+        "label": "Size"
+      },
+      {
+        "label": "Lens Type",
+        "value": "Anti-Fog, Scratch-Resistant"
+      },
+      {
+        "label": "Lens Coating",
+        "value": "Vapor Shield"
+      },
+      {
+        "label": "Lens Color",
+        "value": "Vapor Shield Photochromic"
+      },
+      {
+        "label": "Lens Material",
+        "value": "Polycarbonate"
+      },
+      {
+        "label": "Lens Size",
+        "value": "65",
+        "uom": "mm"
+      },
+      {
+        "label": "Frame Shape",
+        "value": "Wraparound"
+      },
+      {
+        "label": "Frame Color",
+        "value": "Matte Black"
+      },
+      {
+        "label": "Frame Material",
+        "value": "Nylon"
+      },
+      {
+        "label": "Frame Size",
+        "value": "44",
+        "uom": "mm"
+      },
+      {
+        "label": "Temple Type",
+        "value": "Edge-Flex"
+      },
+      {
+        "label": "Temple Color"
+      },
+      {
+        "label": "Temple Material"
+      },
+      {
+        "label": "UV Protection Rating",
+        "value": "99.9",
+        "uom": "%"
+      },
+      {
+        "label": "Bridge Size",
+        "value": "14",
+        "uom": "mm"
+      },
+      {
+        "label": "Additional Information"
+      }
+    ]
+  },
+  {
+    "row_index": 123,
+    "input": {
+      "PART_NUMBER": "25286024",
+      "Dept": "Tools",
+      "Class": "Safety Equipment",
+      "Fine": "Glasses-Goggles-Face Shields",
+      "SKU - MY_PART_NUMBER": "1515816",
+      "Mfg_Part_Num": "TC126VS",
+      "Part_Desc": "TC126VS Edge Safety Glasses - Tacana Black Frame",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Edge Eyewear Inc (EDGSA)"
+    },
+    "delivery_selected": {
+      "Product Name": "Safety Glass",
+      "MANUFACTURER_NAME": "Wolf Peak International",
+      "BRAND_NAME": "EDGE®",
+      "MANUFACTURER_PART_NUMBER": "TC126VS",
+      "SHORT_DESC": "EDGE® Tacana Series TC126VS Safety Glass, Anti-Fog Lens, Smoke Lens, Vapor Shield Lens, Zorge Style Frame",
+      "LONG_DESC1": "EDGE® Safety Glass, Tacana Series, Anti-Fog Lens, Vapor Shield Lens Coating, Smoke Lens, Polycarbonate Lens, Zorge Style Frame, Black Frame, Nylon Frame, 47 mm H x 149 mm W Frame, Anti-Slip Temple, Black Temple, Thermoplastic Rubber Temple, 14 mm Bridge",
+      "MOBILE_DESC": "Wolf Peak International EDGE, Safety Glass, Tacana Series, TC126VS, Smoke Lens",
+      "Product Image": "EDGE_TC126VS.jpg"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "Tacana Series"
+      },
+      {
+        "label": "Gender"
+      },
+      {
+        "label": "Size"
+      },
+      {
+        "label": "Lens Type",
+        "value": "Anti-Fog"
+      },
+      {
+        "label": "Lens Coating",
+        "value": "Vapor Shield"
+      },
+      {
+        "label": "Lens Color",
+        "value": "Smoke"
+      },
+      {
+        "label": "Lens Material",
+        "value": "Polycarbonate"
+      },
+      {
+        "label": "Lens Size"
+      },
+      {
+        "label": "Frame Shape",
+        "value": "Zorge Style"
+      },
+      {
+        "label": "Frame Color",
+        "value": "Black"
+      },
+      {
+        "label": "Frame Material",
+        "value": "Nylon"
+      },
+      {
+        "label": "Frame Size",
+        "value": "47 mm H x 149 mm W"
+      },
+      {
+        "label": "Temple Type",
+        "value": "Anti-Slip"
+      },
+      {
+        "label": "Temple Color",
+        "value": "Black"
+      },
+      {
+        "label": "Temple Material",
+        "value": "Thermoplastic Rubber"
+      },
+      {
+        "label": "UV Protection Rating"
+      },
+      {
+        "label": "Bridge Size",
+        "value": "14",
+        "uom": "mm"
+      },
+      {
+        "label": "Additional Information"
+      }
+    ]
+  },
+  {
+    "row_index": 124,
+    "input": {
+      "PART_NUMBER": "25286025",
+      "Dept": "Tools",
+      "Class": "Safety Equipment",
+      "Fine": "Glasses-Goggles-Face Shields",
+      "SKU - MY_PART_NUMBER": "1515817",
+      "Mfg_Part_Num": "MK113MPAP",
+      "Part_Desc": "MK113MPAP Edge Safety Glasses - Makalu Black Frame Polarized",
+      "E1_Brand": "-- Unbranded --",
+      "Unilog_Brand": "-- No Unilog Brand --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Edge Eyewear Inc (EDGSA)"
+    },
+    "delivery_selected": {
+      "Product Name": "Safety Glass",
+      "MANUFACTURER_NAME": "Wolf Peak International",
+      "BRAND_NAME": "EDGE®",
+      "MANUFACTURER_PART_NUMBER": "MK113MPAP",
+      "SHORT_DESC": "EDGE® Makalu Series MK113MPAP Safety Glass, Polarized Lens, AP+ Blue Lens, Mirror Lens, Shield Style Frame",
+      "LONG_DESC1": "EDGE® Safety Glass, Makalu Series, Polarized Lens, Mirror Lens Coating, AP+ Blue Lens, Polycarbonate Lens, 148 mm Lens, Shield Style Frame, Matte Black Frame, Nylon Frame, 52 mm Frame, Edge-Flex Temple, Thermoplastic Rubber Temple, 16 mm Bridge",
+      "MOBILE_DESC": "Wolf Peak International EDGE, Safety Glass, Makalu Series, MK113MPAP",
+      "Product Image": "EDGE_MK113MPAP.jpg",
+      "Specification Sheet": "EDGE_MK113MPAP_Specification_Sheet.pdf"
+    },
+    "delivery_attributes": [
+      {
+        "label": "Series",
+        "value": "Makalu Series"
+      },
+      {
+        "label": "Gender"
+      },
+      {
+        "label": "Size"
+      },
+      {
+        "label": "Lens Type",
+        "value": "Polarized"
+      },
+      {
+        "label": "Lens Coating",
+        "value": "Mirror"
+      },
+      {
+        "label": "Lens Color",
+        "value": "AP+ Blue"
+      },
+      {
+        "label": "Lens Material",
+        "value": "Polycarbonate"
+      },
+      {
+        "label": "Lens Size",
+        "value": "148",
+        "uom": "mm"
+      },
+      {
+        "label": "Frame Shape",
+        "value": "Shield Style"
+      },
+      {
+        "label": "Frame Color",
+        "value": "Matte Black"
+      },
+      {
+        "label": "Frame Material",
+        "value": "Nylon"
+      },
+      {
+        "label": "Frame Size",
+        "value": "52",
+        "uom": "mm"
+      },
+      {
+        "label": "Temple Type",
+        "value": "Edge-Flex"
+      },
+      {
+        "label": "Temple Color"
+      },
+      {
+        "label": "Temple Material",
+        "value": "Thermoplastic Rubber"
+      },
+      {
+        "label": "UV Protection Rating"
+      },
+      {
+        "label": "Bridge Size",
+        "value": "16",
+        "uom": "mm"
+      },
+      {
+        "label": "Additional Information"
+      }
+    ]
+  }
+]

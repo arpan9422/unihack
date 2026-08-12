@@ -1,0 +1,93 @@
+{
+  "_data_status": "REAL GROUND TRUTH",
+  "_source": "05_GOLDEN_SAMPLE_20.json — row_index 39",
+  "_warning": "Do NOT modify expected values to make tests pass. If the evaluator disagrees, fix the evaluator.",
+  "case_id": "product_039",
+  "row_index": 39,
+  "description": "Schumacher Battery Jump Starter. Part_Manuf is '-' (dash placeholder — unknown distributor). E1_Brand is placeholder; DIB_Brand = 'Schumacher' is the only input brand signal. MANUFACTURER_NAME and BRAND_NAME both required enrichment. Temperature range expressed as compound value ('-4 to 122 deg F'). AWG cable gauge present.",
+  "input": {
+    "PART_NUMBER": "22117131",
+    "Dept": "Electrical",
+    "Class": "12 Volt Items",
+    "Fine": "Battery Chargers",
+    "SKU - MY_PART_NUMBER": "575902",
+    "Mfg_Part_Num": "SL1672",
+    "Part_Desc": "SL1672 Jumpstart & Pwr Supply",
+    "E1_Brand": "-- Unbranded --",
+    "Unilog_Brand": "-- No Unilog Brand --",
+    "DIB_Brand": "Schumacher",
+    "Part_Manuf": "-"
+  },
+  "expected_delivery_selected": {
+    "Product Name": "Battery Jump Starter",
+    "MANUFACTURER_NAME": "Schumacher Electric Corporation",
+    "BRAND_NAME": "Schumacher\u00ae",
+    "MANUFACTURER_PART_NUMBER": "SL1672",
+    "SHORT_DESC": "Schumacher\u00ae SL1672 Battery Jump Starter, Manual, Lithium-Ion Polymer Battery, 23.68 Ah Battery Capacity, 1000 A Peak",
+    "LONG_DESC1": "Schumacher\u00ae Battery Jump Starter, Manual, Lithium-Ion Polymer Battery, 12 V Battery, 23.68 Ah Battery, 5 V, 12 V Input, 3 A Input, 1.5 A, 2 A Charging Current, 1000 A Peak Current, USB Charger, 2 to 3 hr Charge, USB-A Output, USB-C Input, USB-C Output, Wireless Charging Pad, 10 AWG Cable, 18 in Cable Length, Non-Sparking Cable Clamp, 4 Batteries, -4 to 122 deg F Operating Temperature, 3.43 in L x 1.42 in W x 6.98 in H",
+    "MOBILE_DESC": "Schumacher, Battery Jump Starter, SL1672, Manual, 23.68Ah Battery Capacity",
+    "Product Image": "Schumacher_SL1672.jpg",
+    "Instruction/Installation Manual": "Schumacher_SL1672_Instruction_Installation_Manual.pdf"
+  },
+  "expected_attributes": [
+    {"label": "Series"},
+    {"label": "Automatic/Manual", "value": "Manual"},
+    {"label": "Battery Type", "value": "Lithium-Ion Polymer"},
+    {"label": "Battery Voltage", "value": "12", "uom": "V"},
+    {"label": "Battery Capacity", "value": "23.68", "uom": "Ah"},
+    {"label": "Input Voltage", "value": "5 V, 12 V"},
+    {"label": "Input Current", "value": "3", "uom": "A"},
+    {"label": "Charging Current", "value": "1.5 A, 2 A"},
+    {"label": "Peak Current", "value": "1000", "uom": "A"},
+    {"label": "Maintaining Current"},
+    {"label": "Cold Cranking Amperage Rating"},
+    {"label": "Charger Type", "value": "USB"},
+    {"label": "Charge Time", "value": "2 to 3", "uom": "hr"},
+    {"label": "Interface/Ports", "value": "USB-A Output, USB-C Input, USB-C Output, Wireless Charging Pad"},
+    {"label": "Cable Gauge", "value": "10", "uom": "AWG"},
+    {"label": "Cable Length", "value": "18", "uom": "in"},
+    {"label": "Cable Clamp Type", "value": "Non-Sparking"},
+    {"label": "Number of Batteries", "value": "4"},
+    {"label": "Power Cord Length"},
+    {"label": "Operating Temperature", "value": "-4 to 122", "uom": "deg F"},
+    {"label": "Material"},
+    {"label": "Color"},
+    {"label": "Dimensions", "value": "3.43 in L x 1.42 in W x 6.98 in H"},
+    {"label": "Additional Information"}
+  ],
+  "test_notes": {
+    "placeholder_fields": [
+      {"field": "E1_Brand", "value": "-- Unbranded --", "expected_is_placeholder": true},
+      {"field": "Unilog_Brand", "value": "-- No Unilog Brand --", "expected_is_placeholder": true},
+      {"field": "Part_Manuf", "value": "-", "expected_is_placeholder": true,
+       "note": "'-' (single dash) is a confirmed placeholder for unknown distributor"}
+    ],
+    "real_brand_in_input": {
+      "field": "DIB_Brand",
+      "value": "Schumacher",
+      "expected_is_placeholder": false,
+      "note": "DIB_Brand is the only real brand signal available in the input"
+    },
+    "brand_enrichment": {
+      "input_signal": "DIB_Brand = 'Schumacher'",
+      "expected_BRAND_NAME": "Schumacher\u00ae",
+      "expected_MANUFACTURER_NAME": "Schumacher Electric Corporation",
+      "note": "BRAND_NAME adds registered trademark symbol. MANUFACTURER_NAME is the full legal entity name."
+    },
+    "expected_missing_attributes": [
+      "Series", "Maintaining Current", "Cold Cranking Amperage Rating",
+      "Power Cord Length", "Material", "Color", "Additional Information"
+    ],
+    "compound_values": [
+      {"label": "Input Voltage", "value": "5 V, 12 V", "note": "Multiple voltages as comma-separated string"},
+      {"label": "Charging Current", "value": "1.5 A, 2 A", "note": "Multiple currents as comma-separated string"},
+      {"label": "Operating Temperature", "value": "-4 to 122", "uom": "deg F",
+       "note": "Range value with space in UOM ('deg F' — two tokens)"}
+    ],
+    "uom_notes": {
+      "AWG": "Cable gauge uses AWG — observed in dataset",
+      "deg F": "Temperature UOM contains a space — must be matched as 'deg F' not 'deg' + 'F'"
+    },
+    "observed_uoms_present": ["V", "Ah", "A", "hr", "AWG", "in", "deg F"]
+  }
+}

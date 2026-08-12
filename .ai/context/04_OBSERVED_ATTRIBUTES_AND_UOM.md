@@ -1,0 +1,180 @@
+# PRISM — Observed Attribute Labels and Units
+
+These are observed values from the labelled delivery dataset. They are evidence about the dataset, not a replacement for official Unilog LOV/content guidelines.
+
+## Most frequent attribute labels
+
+- `Additional Information` — 200 occurrences
+- `Series` — 168 occurrences
+- `Voltage Rating` — 129 occurrences
+- `Lumens` — 65 occurrences
+- `Bulb Base` — 64 occurrences
+- `Color Rendering Index (CRI)` — 64 occurrences
+- `Color Temperature` — 64 occurrences
+- `Length` — 64 occurrences
+- `Color` — 59 occurrences
+- `Average Life` — 56 occurrences
+- `Diameter` — 54 occurrences
+- `Amperage Rating` — 53 occurrences
+- `Frequency Rating` — 50 occurrences
+- `Dimensions` — 48 occurrences
+- `Overall Width` — 47 occurrences
+- `Overall Length` — 45 occurrences
+- `Beam Angle` — 42 occurrences
+- `Wattage` — 42 occurrences
+- `Battery Capacity` — 40 occurrences
+- `Handle Type` — 40 occurrences
+- `Material` — 40 occurrences
+- `Bulb Base Code` — 38 occurrences
+- `Bulb Designation` — 38 occurrences
+- `Bulb Finish` — 38 occurrences
+- `Bulb Shape` — 38 occurrences
+- `Bulb Shape Code` — 38 occurrences
+- `Dimmable` — 38 occurrences
+- `Light Appearance` — 38 occurrences
+- `Overall Depth` — 38 occurrences
+- `Handle Material` — 36 occurrences
+- `Sound Level` — 36 occurrences
+- `Handle Color` — 35 occurrences
+- `Housing Color` — 34 occurrences
+- `Housing Material` — 34 occurrences
+- `Model` — 34 occurrences
+- `Battery Type` — 33 occurrences
+- `Mounting Type` — 31 occurrences
+- `Speed Rating` — 31 occurrences
+- `Enclosure Type` — 30 occurrences
+- `Lens Material` — 29 occurrences
+- `Lens Type` — 29 occurrences
+- `Switch Type` — 29 occurrences
+- `Tool/Kit` — 29 occurrences
+- `Title 20 Compliant` — 27 occurrences
+- `Bulb Included` — 26 occurrences
+- `Bulb Type` — 26 occurrences
+- `Bulb Wattage` — 26 occurrences
+- `Collection` — 26 occurrences
+- `Dimmable/Non-Dimmable` — 26 occurrences
+- `Fixture Finish` — 26 occurrences
+- `Fixture Material` — 26 occurrences
+- `Fixture Wattage` — 26 occurrences
+- `Number of Bulbs` — 26 occurrences
+- `Fixture Style` — 25 occurrences
+- `Finish` — 24 occurrences
+- `Speed Setting` — 24 occurrences
+- `Width` — 24 occurrences
+- `Suitable For Use With` — 23 occurrences
+- `Energy Star Certified` — 22 occurrences
+- `Fluorescent Wattage Equivalent` — 22 occurrences
+- `HID Wattage Equivalent` — 22 occurrences
+- `Halogen Wattage Equivalent` — 22 occurrences
+- `Incandescent Wattage Equivalent` — 22 occurrences
+- `Smart Compatible With` — 22 occurrences
+- `Title 24 Compliant` — 22 occurrences
+- `Phase` — 21 occurrences
+- `Capacity` — 19 occurrences
+- `Temperature Rating` — 19 occurrences
+- `Depth With Door Open` — 18 occurrences
+- `Number of Pieces` — 18 occurrences
+- `BTU Rating` — 17 occurrences
+- `Fixture Shape` — 17 occurrences
+- `Fuel Type` — 16 occurrences
+- `HP Rating` — 16 occurrences
+- `Height` — 16 occurrences
+- `Drum Type` — 15 occurrences
+- `Height With Lid Open` — 15 occurrences
+- `Installation Type` — 15 occurrences
+- `Number of Cycles` — 15 occurrences
+- `Number of Temperature Setting` — 15 occurrences
+- `Power Rating` — 15 occurrences
+- `Rotational Speed` — 15 occurrences
+- `Blade Material` — 14 occurrences
+- `Overall Height` — 14 occurrences
+- `Torque Rating` — 14 occurrences
+- `Backplate/Canopy Size` — 13 occurrences
+- `Cut Materials` — 13 occurrences
+- `Size` — 13 occurrences
+- `Frame Material` — 12 occurrences
+- `Drive Type` — 11 occurrences
+- `IP Rating` — 11 occurrences
+- `Thickness` — 11 occurrences
+- `Arbor Size` — 10 occurrences
+- `Drive Size` — 10 occurrences
+- `Grade` — 9 occurrences
+- `Number of Batteries` — 9 occurrences
+- `Breaking Strength` — 8 occurrences
+- `Ceiling Opening Size` — 8 occurrences
+- `Cut Type` — 8 occurrences
+- `Locking Type` — 8 occurrences
+- `Recessed Trim Type` — 8 occurrences
+- `Battery Chemistry` — 7 occurrences
+- `Control Type` — 7 occurrences
+- `Cutting Width` — 7 occurrences
+- `Depth` — 7 occurrences
+- `Frame Color` — 7 occurrences
+- `Glass Type` — 7 occurrences
+- `Accuracy` — 6 occurrences
+- `Arbor Type` — 6 occurrences
+- `Balusters/Spindles Color` — 6 occurrences
+- `Balusters/Spindles Design` — 6 occurrences
+- `Balusters/Spindles Diameter` — 6 occurrences
+- `Balusters/Spindles Length` — 6 occurrences
+- `Balusters/Spindles Material` — 6 occurrences
+- `Balusters/Spindles Top Style` — 6 occurrences
+- `Battery Series` — 6 occurrences
+- `Blade Type` — 6 occurrences
+- `Body Material` — 6 occurrences
+- `Cut Width` — 6 occurrences
+- `Cutting Edge Material` — 6 occurrences
+
+## Observed UOM values
+
+- `in` — 451 occurrences
+- `V` — 125 occurrences
+- `W` — 73 occurrences
+- `Lumens` — 60 occurrences
+- `hr` — 56 occurrences
+- `deg` — 55 occurrences
+- `A` — 48 occurrences
+- `Hz` — 43 occurrences
+- `K` — 40 occurrences
+- `ft` — 35 occurrences
+- `rpm` — 30 occurrences
+- `Ah` — 19 occurrences
+- `mm` — 17 occurrences
+- `hp` — 16 occurrences
+- `cu-ft` — 14 occurrences
+- `deg F` — 11 occurrences
+- `lb` — 11 occurrences
+- `Btu/hr` — 10 occurrences
+- `kA` — 8 occurrences
+- `deg C` — 7 occurrences
+- `ga` — 7 occurrences
+- `VAC` — 6 occurrences
+- `dB` — 5 occurrences
+- `in-lb` — 5 occurrences
+- `ipm` — 5 occurrences
+- `%` — 4 occurrences
+- `AWG` — 4 occurrences
+- `ft-lb` — 4 occurrences
+- `ph` — 4 occurrences
+- `dBA` — 3 occurrences
+- `sq-ft` — 3 occurrences
+- `MHz` — 2 occurrences
+- `bpm` — 2 occurrences
+- `mil` — 2 occurrences
+- `min` — 2 occurrences
+- `Ohm` — 1 occurrences
+- `Ohm/100 m` — 1 occurrences
+- `Ohm/1000 ft` — 1 occurrences
+- `cfm` — 1 occurrences
+- `cm` — 1 occurrences
+- `gal` — 1 occurrences
+- `kV` — 1 occurrences
+- `kW` — 1 occurrences
+- `m` — 1 occurrences
+- `mL` — 1 occurrences
+- `mph` — 1 occurrences
+- `perm` — 1 occurrences
+- `psi` — 1 occurrences
+- `s` — 1 occurrences
+- `spm` — 1 occurrences
+- `sq-m` — 1 occurrences

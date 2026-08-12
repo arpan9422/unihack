@@ -1,0 +1,77 @@
+{
+  "_data_status": "REAL GROUND TRUTH",
+  "_source": "05_GOLDEN_SAMPLE_20.json — row_index 122",
+  "_warning": "Do NOT modify expected values to make tests pass. If the evaluator disagrees, fix the evaluator.",
+  "case_id": "product_122",
+  "row_index": 122,
+  "description": "EDGE Brazeau Safety Glass. All input brand fields are placeholders. Part_Manuf is 'Edge Eyewear Inc (EDGSA)' but the real MANUFACTURER_NAME is 'Wolf Peak International' — completely different company. BRAND_NAME is 'EDGE\u00ae'. Uses mm UOM (unusual in this dataset). UV Protection rating uses '%' UOM.",
+  "input": {
+    "PART_NUMBER": "24592215",
+    "Dept": "Tools",
+    "Class": "Safety Equipment",
+    "Fine": "Glasses-Goggles-Face Shields",
+    "SKU - MY_PART_NUMBER": "1509093",
+    "Mfg_Part_Num": "XB11PCVS",
+    "Part_Desc": "XB11PCVS Edge Safety Glasses - Photochromic Lense",
+    "E1_Brand": "-- Unbranded --",
+    "Unilog_Brand": "-- No Unilog Brand --",
+    "DIB_Brand": "-- No DIB Brand --",
+    "Part_Manuf": "Edge Eyewear Inc (EDGSA)"
+  },
+  "expected_delivery_selected": {
+    "Product Name": "Safety Glass",
+    "MANUFACTURER_NAME": "Wolf Peak International",
+    "BRAND_NAME": "EDGE\u00ae",
+    "MANUFACTURER_PART_NUMBER": "XB11PCVS",
+    "SHORT_DESC": "EDGE\u00ae Brazeau Series XB11PCVS Safety Glass, Anti-Fog, Scratch-Resistant Lens, Vapor Shield Photochromic Lens",
+    "LONG_DESC1": "EDGE\u00ae Safety Glass, Brazeau Series, Anti-Fog, Scratch-Resistant Lens, Vapor Shield Lens Coating, Vapor Shield Photochromic Lens, Polycarbonate Lens, 65 mm Lens, Wraparound Frame, Matte Black Frame, Nylon Frame, 44 mm Frame, Edge-Flex Temple, UV Protection Rating: 99.9 %, 14 mm Bridge",
+    "MOBILE_DESC": "Wolf Peak International EDGE, Safety Glass, Brazeau Series, XB11PCVS",
+    "Product Image": "EDGE_XB11PCVS.jpg"
+  },
+  "expected_attributes": [
+    {"label": "Series", "value": "Brazeau Series"},
+    {"label": "Gender"},
+    {"label": "Size"},
+    {"label": "Lens Type", "value": "Anti-Fog, Scratch-Resistant"},
+    {"label": "Lens Coating", "value": "Vapor Shield"},
+    {"label": "Lens Color", "value": "Vapor Shield Photochromic"},
+    {"label": "Lens Material", "value": "Polycarbonate"},
+    {"label": "Lens Size", "value": "65", "uom": "mm"},
+    {"label": "Frame Shape", "value": "Wraparound"},
+    {"label": "Frame Color", "value": "Matte Black"},
+    {"label": "Frame Material", "value": "Nylon"},
+    {"label": "Frame Size", "value": "44", "uom": "mm"},
+    {"label": "Temple Type", "value": "Edge-Flex"},
+    {"label": "Temple Color"},
+    {"label": "Temple Material"},
+    {"label": "UV Protection Rating", "value": "99.9", "uom": "%"},
+    {"label": "Bridge Size", "value": "14", "uom": "mm"},
+    {"label": "Additional Information"}
+  ],
+  "test_notes": {
+    "placeholder_fields": [
+      {"field": "E1_Brand", "value": "-- Unbranded --", "expected_is_placeholder": true},
+      {"field": "Unilog_Brand", "value": "-- No Unilog Brand --", "expected_is_placeholder": true},
+      {"field": "DIB_Brand", "value": "-- No DIB Brand --", "expected_is_placeholder": true}
+    ],
+    "distributor_vs_manufacturer_mismatch": {
+      "note": "Part_Manuf is NOT the manufacturer. These are genuinely different companies.",
+      "Part_Manuf": "Edge Eyewear Inc (EDGSA)",
+      "expected_MANUFACTURER_NAME": "Wolf Peak International",
+      "critical": true
+    },
+    "expected_missing_attributes": [
+      "Gender", "Size", "Temple Color", "Temple Material", "Additional Information"
+    ],
+    "uom_observations": {
+      "mm": "Millimeter UOM used for lens/frame/bridge sizes — less common than 'in' in this dataset",
+      "%": "Percentage UOM used for UV Protection Rating"
+    },
+    "observed_uoms_present": ["mm", "%"],
+    "lens_type_compound": {
+      "label": "Lens Type",
+      "value": "Anti-Fog, Scratch-Resistant",
+      "note": "Multi-property value expressed as comma-separated string within a single attribute"
+    }
+  }
+}

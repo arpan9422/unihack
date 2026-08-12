@@ -1,0 +1,24 @@
+# PRISM — Quality Score Weights
+# ==============================
+# Owner: P3
+# Status: Phase 0 placeholder — values NOT finalized.
+# TODO: CONFIRM WITH TEAM — final weight values before Phase 5.
+#
+# All weights must sum to 1.0.
+# Changing these values changes the overall_product_health formula.
+# Version-control this file so score changes are traceable.
+
+schema_version: "0.1.0"
+
+weights:
+  completeness: 0.20          # required fields populated / total required
+  verification: 0.25          # verified fields / non-missing fields
+  conflict: 0.20              # conflict-free fields / total fields
+  documentation_coverage: 0.15  # evidenced fields / fields requiring evidence
+  commerce_readiness: 0.20    # TODO: CONFIRM definition with team
+
+# Quality gate thresholds
+# A product fails a gate (needs_human_review = true) if:
+gates:
+  min_completeness: 0.70      # TODO: CONFIRM WITH TEAM
+  min_overall_health: 0.60    # TODO: CONFIRM WITH TEAM

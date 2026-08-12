@@ -1,0 +1,268 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://prism.internal/schemas/product_intelligence/0.1.0",
+  "title": "ProductIntelligenceResponse",
+  "description": "The master output contract for PRISM. Defined by P3. Populated by P2. Consumed by P1 and the frontend. Schema version 0.1.0 — bootstrap/placeholder. Fields marked TODO require team confirmation.",
+  "type": "object",
+  "required": ["request_id", "schema_version", "product", "quality", "validation"],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "description": "Unique trace ID linking this response to the originating request."
+    },
+    "schema_version": {
+      "type": "string",
+      "description": "SemVer string of this contract version. Must match the schema $id version.",
+      "const": "0.1.0"
+    },
+    "product": {
+      "type": "object",
+      "description": "Core product fields. Each field is an AttributeField object carrying value, confidence, status and provenance.",
+      "properties": {
+        "mpn": { "$ref": "#/definitions/AttributeField" },
+        "brand": { "$ref": "#/definitions/AttributeField" },
+        "manufacturer": { "$ref": "#/definitions/AttributeField" },
+        "title": { "$ref": "#/definitions/AttributeField" },
+        "short_description": { "$ref": "#/definitions/AttributeField" },
+        "long_description": { "$ref": "#/definitions/AttributeField" },
+        "category": {
+          "type": "object",
+          "description": "TODO: CONFIRM WITH TEAM — category hierarchy structure",
+          "properties": {
+            "department": { "$ref": "#/definitions/AttributeField" },
+            "class": { "$ref": "#/definitions/AttributeField" },
+            "sub_class": { "$ref": "#/definitions/AttributeField" }
+          }
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Additional product attributes as a key-value map of AttributeField objects. Keys are attribute names (e.g. 'material', 'finish', 'connection_type').",
+          "additionalProperties": { "$ref": "#/definitions/AttributeField" }
+        }
+      }
+    },
+    "quality": {
+      "$ref": "#/definitions/QualityMetrics"
+    },
+    "provenance": {
+      "type": "array",
+      "description": "Ordered list of evidence sources used during extraction and enrichment.",
+      "items": { "$ref": "#/definitions/ProvenanceEntry" }
+    },
+    "conflicts": {
+      "type": "array",
+      "description": "List of detected conflicts between sources for the same field.",
+      "items": { "$ref": "#/definitions/Conflict" }
+    },
+    "validation": {
+      "$ref": "#/definitions/ValidationResult"
+    }
+  },
+  "definitions": {
+    "AttributeField": {
+      "type": "object",
+      "description": "A single product attribute enriched with confidence, status and evidence.",
+      "required": ["value", "confidence", "status"],
+      "properties": {
+        "value": {
+          "type": ["string", "null"],
+          "description": "The final selected value for this attribute. Null if missing."
+        },
+        "normalized_value": {
+          "type": ["string", "null"],
+          "description": "Normalized form of the value (e.g. unit normalization, whitespace trimming). May equal value."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Evidence-based confidence score. Not arbitrary; derived from source quality and match type."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["verified", "candidate", "missing", "conflicting", "unsupported", "needs_human_review"],
+          "description": "Lifecycle status of this attribute."
+        },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ProvenanceEntry" },
+          "description": "Evidence sources supporting this specific attribute value."
+        },
+        "conflicts": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Conflict" },
+          "description": "Conflict records relevant to this specific field."
+        },
+        "reason": {
+          "type": ["string", "null"],
+          "description": "Human-readable explanation of how this value was determined."
+        }
+      }
+    },
+    "ProvenanceEntry": {
+      "type": "object",
+      "description": "A traceable source of evidence for one or more attribute values.",
+      "required": ["source_type"],
+      "properties": {
+        "source_type": {
+          "type": "string",
+          "enum": ["manufacturer_document", "web_search", "rag_retrieval", "input_data", "rule_inference"],
+          "description": "TODO: CONFIRM WITH TEAM — finalize allowed source types"
+        },
+        "url": {
+          "type": ["string", "null"],
+          "description": "URL of the source document, if available."
+        },
+        "evidence": {
+          "type": ["string", "null"],
+          "description": "Verbatim snippet or summarized evidence text."
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["extraction", "enrichment", "research", "validation"],
+          "description": "Which pipeline stage produced this evidence."
+        },
+        "timestamp": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when this evidence was retrieved. Optional."
+        }
+      }
+    },
+    "Conflict": {
+      "type": "object",
+      "description": "A detected disagreement between two or more sources for the same field.",
+      "required": ["field", "competing_values"],
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "The attribute name where the conflict exists."
+        },
+        "competing_values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["value", "sources"],
+            "properties": {
+              "value": { "type": "string" },
+              "sources": {
+                "type": "array",
+                "items": { "$ref": "#/definitions/ProvenanceEntry" }
+              }
+            }
+          },
+          "description": "Two or more values from different sources that disagree."
+        },
+        "conflict_type": {
+          "type": "string",
+          "enum": ["value_mismatch", "unit_mismatch", "missing_vs_present", "lov_disagreement"],
+          "description": "TODO: CONFIRM WITH TEAM — finalize conflict type taxonomy"
+        },
+        "selected_value": {
+          "type": ["string", "null"],
+          "description": "The value chosen by the system, if a resolution was attempted."
+        },
+        "selection_reason": {
+          "type": ["string", "null"],
+          "description": "Why this value was selected over the alternatives."
+        },
+        "requires_human_review": {
+          "type": "boolean",
+          "description": "Whether this conflict could not be resolved automatically."
+        }
+      }
+    },
+    "QualityMetrics": {
+      "type": "object",
+      "description": "Product DNA / Health metrics computed by P3 quality scorer.",
+      "required": ["overall_product_health", "needs_human_review"],
+      "properties": {
+        "completeness": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Required fields populated / total required fields."
+        },
+        "verification": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Verified fields / total non-missing fields."
+        },
+        "conflict": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Conflict-free fields / total fields. Higher is better."
+        },
+        "documentation_coverage": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Fields with acceptable evidence / fields requiring evidence."
+        },
+        "commerce_readiness": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "TODO: CONFIRM WITH TEAM — definition and formula"
+        },
+        "overall_product_health": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Weighted composite of the above metrics. Weights configurable in evaluation/config/weights.yml."
+        },
+        "needs_human_review": {
+          "type": "boolean",
+          "description": "True if the product failed a quality gate and requires manual review."
+        }
+      }
+    },
+    "ValidationResult": {
+      "type": "object",
+      "description": "Output of the deterministic validation step (P3).",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["valid", "invalid", "needs_review"],
+          "description": "Overall validation outcome."
+        },
+        "errors": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ValidationError" },
+          "description": "Hard failures that must be corrected."
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ValidationWarning" },
+          "description": "Soft issues that should be reviewed."
+        }
+      }
+    },
+    "ValidationError": {
+      "type": "object",
+      "required": ["field", "code", "message"],
+      "properties": {
+        "field": { "type": "string" },
+        "code": {
+          "type": "string",
+          "description": "Machine-readable error code. Examples: LOV_VIOLATION, CHAR_LIMIT_EXCEEDED, PLACEHOLDER_VALUE, UNIT_INVALID, MISSING_REQUIRED"
+        },
+        "expected": { "type": ["string", "null"] },
+        "actual": { "type": ["string", "null"] },
+        "message": { "type": "string" }
+      }
+    },
+    "ValidationWarning": {
+      "type": "object",
+      "required": ["field", "code", "message"],
+      "properties": {
+        "field": { "type": "string" },
+        "code": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    }
+  }
+}

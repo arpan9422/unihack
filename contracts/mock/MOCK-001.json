@@ -1,0 +1,217 @@
+{
+  "_comment": "MOCK DATA — NOT GROUND TRUTH. Synthetic fixture for development bootstrapping only. Does not represent real Unilog data.",
+  "request_id": "mock-req-00000001",
+  "schema_version": "0.1.0",
+  "product": {
+    "mpn": {
+      "value": "ABC-123",
+      "normalized_value": "ABC-123",
+      "confidence": 0.99,
+      "status": "verified",
+      "sources": [
+        {
+          "source_type": "input_data",
+          "url": null,
+          "evidence": "MPN 'ABC-123' found in raw input field 'Manufacturer Part Number'.",
+          "stage": "extraction",
+          "timestamp": null
+        }
+      ],
+      "conflicts": [],
+      "reason": "Exact match from structured input field."
+    },
+    "brand": {
+      "value": "Example Brand",
+      "normalized_value": "Example Brand",
+      "confidence": 0.95,
+      "status": "verified",
+      "sources": [
+        {
+          "source_type": "input_data",
+          "url": null,
+          "evidence": "Brand 'Example Brand' extracted from product description header.",
+          "stage": "extraction",
+          "timestamp": null
+        }
+      ],
+      "conflicts": [],
+      "reason": "Brand value present in input and matches approved manufacturer list."
+    },
+    "manufacturer": {
+      "value": "Example Manufacturing Co.",
+      "normalized_value": "Example Manufacturing Co.",
+      "confidence": 0.90,
+      "status": "candidate",
+      "sources": [
+        {
+          "source_type": "web_search",
+          "url": "https://example.com/products/ABC-123",
+          "evidence": "Product page states manufacturer as 'Example Manufacturing Co.'",
+          "stage": "enrichment",
+          "timestamp": null
+        }
+      ],
+      "conflicts": [],
+      "reason": "Sourced from manufacturer web page; not confirmed against controlled list yet."
+    },
+    "title": {
+      "value": "Example Steel Fitting 1/2 in NPT",
+      "normalized_value": "Example Steel Fitting 1/2 in NPT",
+      "confidence": 0.88,
+      "status": "candidate",
+      "sources": [
+        {
+          "source_type": "input_data",
+          "url": null,
+          "evidence": "Title assembled from product description: 'Example Steel Fitting, 1/2 in NPT'",
+          "stage": "extraction",
+          "timestamp": null
+        }
+      ],
+      "conflicts": [],
+      "reason": "Title constructed from input fields; character limit compliance not yet verified."
+    },
+    "short_description": {
+      "value": "Steel fitting with 1/2 in NPT connection.",
+      "normalized_value": "Steel fitting with 1/2 in NPT connection.",
+      "confidence": 0.85,
+      "status": "candidate",
+      "sources": [],
+      "conflicts": [],
+      "reason": "TODO: CONFIRM WITH TEAM — character limit for short description"
+    },
+    "long_description": {
+      "value": null,
+      "normalized_value": null,
+      "confidence": 0.0,
+      "status": "missing",
+      "sources": [],
+      "conflicts": [],
+      "reason": "Long description not found in source documents. Requires enrichment or human review."
+    },
+    "category": {
+      "department": {
+        "value": "Plumbing",
+        "normalized_value": "Plumbing",
+        "confidence": 0.92,
+        "status": "candidate",
+        "sources": [],
+        "conflicts": [],
+        "reason": "TODO: CONFIRM WITH TEAM — controlled category vocabulary"
+      },
+      "class": {
+        "value": "Fittings",
+        "normalized_value": "Fittings",
+        "confidence": 0.92,
+        "status": "candidate",
+        "sources": [],
+        "conflicts": [],
+        "reason": "TODO: CONFIRM WITH TEAM"
+      },
+      "sub_class": {
+        "value": null,
+        "normalized_value": null,
+        "confidence": 0.0,
+        "status": "missing",
+        "sources": [],
+        "conflicts": [],
+        "reason": "Sub-class not determinable from available data."
+      }
+    },
+    "attributes": {
+      "material": {
+        "value": "Steel",
+        "normalized_value": "Steel",
+        "confidence": 0.95,
+        "status": "verified",
+        "sources": [
+          {
+            "source_type": "input_data",
+            "url": null,
+            "evidence": "Material field in input: 'Steel'",
+            "stage": "extraction",
+            "timestamp": null
+          }
+        ],
+        "conflicts": [],
+        "reason": "Direct extraction from structured input field."
+      },
+      "connection_type": {
+        "value": "NPT",
+        "normalized_value": "NPT",
+        "confidence": 0.88,
+        "status": "candidate",
+        "sources": [],
+        "conflicts": [],
+        "reason": "TODO: validate against Fittings LOV"
+      },
+      "size": {
+        "value": "0.5 in",
+        "normalized_value": "1/2 in",
+        "confidence": 0.91,
+        "status": "verified",
+        "sources": [
+          {
+            "source_type": "input_data",
+            "url": null,
+            "evidence": "Size field: '0.5 in' → normalized via decimal/fraction lookup to '1/2 in'",
+            "stage": "validation",
+            "timestamp": null
+          }
+        ],
+        "conflicts": [],
+        "reason": "Decimal normalized to fraction per Unilog UOM standard."
+      }
+    }
+  },
+  "quality": {
+    "completeness": 0.70,
+    "verification": 0.60,
+    "conflict": 1.0,
+    "documentation_coverage": 0.50,
+    "commerce_readiness": null,
+    "overall_product_health": 0.65,
+    "needs_human_review": true
+  },
+  "provenance": [
+    {
+      "source_type": "input_data",
+      "url": null,
+      "evidence": "Raw product input submitted by user.",
+      "stage": "extraction",
+      "timestamp": null
+    },
+    {
+      "source_type": "web_search",
+      "url": "https://example.com/products/ABC-123",
+      "evidence": "Manufacturer product page retrieved during enrichment.",
+      "stage": "enrichment",
+      "timestamp": null
+    }
+  ],
+  "conflicts": [],
+  "validation": {
+    "status": "needs_review",
+    "errors": [
+      {
+        "field": "long_description",
+        "code": "MISSING_REQUIRED",
+        "expected": "non-null string",
+        "actual": null,
+        "message": "Long description is required but was not found in any source."
+      }
+    ],
+    "warnings": [
+      {
+        "field": "connection_type",
+        "code": "LOV_UNVERIFIED",
+        "message": "Value 'NPT' has not been validated against the Fittings LOV. Run validate_lov() once LOV is loaded."
+      },
+      {
+        "field": "commerce_readiness",
+        "code": "METRIC_UNAVAILABLE",
+        "message": "Commerce readiness metric not yet implemented. TODO: CONFIRM WITH TEAM."
+      }
+    ]
+  }
+}
