@@ -1,0 +1,16 @@
+package com.prism.productintelligence.pipeline;
+
+public enum PipelineStage {
+    SOURCE_DISCOVERY,
+    WEB_INTERACTION,
+    EVIDENCE_ACQUISITION,
+    DOCUMENT_PARSING,
+    EXTRACTION,
+    GAP_DETECTION,
+    ENRICHMENT,
+    VALIDATION,
+    CONFLICT_DETECTION,
+    RESOLUTION,
+    KNOWLEDGE_GRAPH,
+    REPORT_GENERATION
+}
