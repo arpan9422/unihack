@@ -55,3 +55,5 @@ cd frontend && npm run dev
 - [ ] Phase 7 — End-to-end demo  
 
 See [docs/development-sequence.md](docs/development-sequence.md) for the full sequence.
+
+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

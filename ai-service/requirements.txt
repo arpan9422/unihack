@@ -1,35 +1,6 @@
-# PRISM AI Service — Python Dependencies
-# ========================================
-# Owner: P2 manages the top-level service dependencies.
-#        P3 manages the evaluation sub-section.
-#
-# Install with:
-#   python -m venv .venv
-#   .venv\Scripts\activate   (Windows)
-#   pip install -r requirements.txt
-
-# ─── Web framework ────────────────────────────────────────────────────────────
-# TODO: CONFIRM WITH TEAM — FastAPI vs Flask
-fastapi>=0.111.0
-uvicorn[standard]>=0.29.0
-
-# ─── P3: Evaluation / schemas ─────────────────────────────────────────────────
-pydantic>=2.7.0
-
-# ─── P3: Config / data ────────────────────────────────────────────────────────
-pyyaml>=6.0.1
-
-# ─── P3: Testing ──────────────────────────────────────────────────────────────
-pytest>=8.2.0
-pytest-cov>=5.0.0
-
-# ─── P2: LLM / AI (free models only) ─────────────────────────────────────────
-# TODO: P2 to add — e.g. google-generativeai, groq, langchain-community
-# Do not add paid model SDKs.
-
-# ─── P2: Document processing ──────────────────────────────────────────────────
-# TODO: P2 to add — e.g. pypdf2, pdfplumber, beautifulsoup4
-
-# ─── P2: Data processing ─────────────────────────────────────────────────────
-# TODO: P2 to add if needed for reference data loading
-# openpyxl  (for reading the reference XLSX files)
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.0
+python-dotenv==1.0.1
+sqlalchemy==2.0.35
+psycopg[binary]==3.2.3
