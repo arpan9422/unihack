@@ -17,7 +17,21 @@ public class JobEventService {
     }
 
     public List<JobEventResponse> getJobEvents(UUID jobId) {
-        // TODO: Retrieve job events by job ID
-        return List.of();
+        return jobEventRepository.findByJobIdOrderByIdAsc(jobId).stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    private JobEventResponse mapToResponse(com.prism.productintelligence.job.entity.JobEvent event) {
+        JobEventResponse response = new JobEventResponse();
+        response.setId(event.getId());
+        response.setJobId(event.getJobId());
+        response.setEventType(event.getEventType());
+        response.setStage(event.getStage());
+        response.setProgress(event.getProgress());
+        response.setMessage(event.getMessage());
+        response.setPayloadJson(event.getPayload());
+        response.setCreatedAt(event.getCreatedAt());
+        return response;
     }
 }
