@@ -3,6 +3,8 @@ package com.prism.productintelligence.organization.entity;
 import com.prism.productintelligence.common.entity.BaseEntity;
 import com.prism.productintelligence.enums.OrganizationRole;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.util.UUID;
 
 @Entity
@@ -20,6 +22,7 @@ public class OrganizationMember extends BaseEntity {
     private UUID userId;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private OrganizationRole role = OrganizationRole.MEMBER;
 

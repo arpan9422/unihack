@@ -3,6 +3,8 @@ package com.prism.productintelligence.project.entity;
 import com.prism.productintelligence.common.entity.BaseEntity;
 import com.prism.productintelligence.enums.ProjectStatus;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.util.UUID;
 
 @Entity
@@ -25,6 +27,7 @@ public class Project extends BaseEntity {
     private String description;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private ProjectStatus status = ProjectStatus.ACTIVE;
 

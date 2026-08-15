@@ -4,6 +4,8 @@ import com.prism.productintelligence.common.entity.BaseEntity;
 import com.prism.productintelligence.enums.DocumentStatus;
 import com.prism.productintelligence.enums.DocumentType;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.util.UUID;
 
 @Entity
@@ -27,6 +29,7 @@ public class Document extends BaseEntity {
     private String fileName;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "document_type", nullable = false)
     private DocumentType documentType;
 
@@ -34,6 +37,7 @@ public class Document extends BaseEntity {
     private String storagePath;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private DocumentStatus status = DocumentStatus.DISCOVERED;
 

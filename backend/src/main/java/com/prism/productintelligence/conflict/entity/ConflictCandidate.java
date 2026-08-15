@@ -3,6 +3,8 @@ package com.prism.productintelligence.conflict.entity;
 import com.prism.productintelligence.common.entity.BaseCreatedEntity;
 import com.prism.productintelligence.enums.ExtractionMethod;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.util.UUID;
 
 @Entity
@@ -39,6 +41,7 @@ public class ConflictCandidate extends BaseCreatedEntity {
     private String snippet;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "extraction_method")
     private ExtractionMethod extractionMethod;
 

@@ -5,6 +5,8 @@ import com.prism.productintelligence.enums.ReportFormat;
 import com.prism.productintelligence.enums.ReportStatus;
 import com.prism.productintelligence.enums.ReportType;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.util.UUID;
 
 @Entity
@@ -25,14 +27,17 @@ public class Report extends BaseEntity {
     private UUID jobId;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "report_type", nullable = false)
     private ReportType reportType = ReportType.COMPLIANCE;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "report_format", nullable = false)
     private ReportFormat reportFormat = ReportFormat.PDF;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private ReportStatus status = ReportStatus.PENDING;
 

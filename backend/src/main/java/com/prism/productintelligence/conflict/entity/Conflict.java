@@ -5,6 +5,8 @@ import com.prism.productintelligence.enums.ConflictStatus;
 import com.prism.productintelligence.enums.ConflictType;
 import com.prism.productintelligence.enums.ResolutionMethod;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -29,10 +31,12 @@ public class Conflict extends BaseEntity {
     private String attributeName;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "conflict_type", nullable = false)
     private ConflictType conflictType = ConflictType.VALUE_MISMATCH;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private ConflictStatus status = ConflictStatus.OPEN;
 
@@ -40,6 +44,7 @@ public class Conflict extends BaseEntity {
     private String resolvedValue;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "resolution_method")
     private ResolutionMethod resolutionMethod;
 

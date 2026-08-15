@@ -25,6 +25,7 @@ public class Source extends BaseEntity {
     private String url;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "source_type", nullable = false)
     private SourceType sourceType;
 

@@ -25,14 +25,17 @@ public class Job extends BaseEntity {
     private UUID projectId;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "job_type", nullable = false)
     private JobType jobType = JobType.FULL_ENRICHMENT;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private JobStatus status = JobStatus.QUEUED;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "current_stage")
     private PipelineStage currentStage;
 
