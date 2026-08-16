@@ -1,7 +1,7 @@
 package com.prism.productintelligence.report.controller;
 
 import com.prism.productintelligence.common.dto.ApiResponse;
-import com.prism.productintelligence.report.dto.GenerateReportRequest;
+import com.prism.productintelligence.report.dto.ReportRequest;
 import com.prism.productintelligence.report.dto.ReportResponse;
 import com.prism.productintelligence.report.service.ReportService;
 import jakarta.validation.Valid;
@@ -23,11 +23,11 @@ public class ReportController {
     }
 
     @PostMapping("/api/products/{productId}/reports")
-    public ResponseEntity<ApiResponse<ReportResponse>> generateReport(
+    public ResponseEntity<ApiResponse<ReportResponse>> requestReport(
             @PathVariable UUID productId,
-            @Valid @RequestBody GenerateReportRequest request) {
-        ReportResponse response = reportService.generateReport(productId, request);
-        return new ResponseEntity<>(ApiResponse.success("Report generation requested", response), HttpStatus.CREATED);
+            @Valid @RequestBody ReportRequest request) {
+        ReportResponse response = reportService.requestReport(productId, request);
+        return new ResponseEntity<>(ApiResponse.success("Report requested successfully", response), HttpStatus.CREATED);
     }
 
     @GetMapping("/api/products/{productId}/reports")

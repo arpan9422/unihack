@@ -98,4 +98,34 @@ public class ProductIntelligenceService {
 
         return response;
     }
+
+    public List<ProductIntelligenceResponse.AttributeWithEvidence> getProductAttributes(UUID productId) {
+        productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+        List<ProductAttribute> attributes = attributeRepository.findByProductId(productId);
+        List<ProductIntelligenceResponse.AttributeWithEvidence> result = new ArrayList<>();
+        for (ProductAttribute attr : attributes) {
+            List<AttributeEvidence> evidence = evidenceRepository.findByAttributeId(attr.getId());
+            result.add(new ProductIntelligenceResponse.AttributeWithEvidence(attr, evidence));
+        }
+        return result;
+    }
+
+    public List<ProductIntelligenceResponse.SourceWithDocuments> getProductSources(UUID productId) {
+        productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+        List<Source> sources = sourceRepository.findByProductId(productId);
+        List<ProductIntelligenceResponse.SourceWithDocuments> result = new ArrayList<>();
+        for (Source source : sources) {
+            List<Document> docs = documentRepository.findBySourceId(source.getId());
+            result.add(new ProductIntelligenceResponse.SourceWithDocuments(source, docs));
+        }
+        return result;
+    }
+
+    public List<Document> getProductDocuments(UUID productId) {
+        productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+        return documentRepository.findByProductId(productId);
+    }
 }

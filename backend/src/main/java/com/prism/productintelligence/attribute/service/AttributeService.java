@@ -18,8 +18,26 @@ public class AttributeService {
     }
 
     public List<AttributeResponse> getProductAttributes(UUID productId) {
-        // TODO: Implement list product attributes
-        return List.of();
+        return attributeRepository.findByProductId(productId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private AttributeResponse toResponse(com.prism.productintelligence.attribute.entity.ProductAttribute attr) {
+        AttributeResponse r = new AttributeResponse();
+        r.setId(attr.getId());
+        r.setProductId(attr.getProductId());
+        r.setAttributeName(attr.getAttributeName());
+        r.setNormalizedName(attr.getNormalizedName());
+        r.setValueText(attr.getValueText());
+        r.setValueNumber(attr.getValueNumber());
+        r.setValueUnit(attr.getValueUnit());
+        r.setValueJson(attr.getValueJson());
+        r.setStatus(attr.getStatus());
+        r.setConfidence(attr.getConfidence());
+        r.setValidationStatus(attr.getValidationStatus());
+        r.setCreatedAt(attr.getCreatedAt());
+        return r;
     }
 
     public AttributeResponse updateAttribute(UUID attributeId, AttributeUpdateRequest request) {
