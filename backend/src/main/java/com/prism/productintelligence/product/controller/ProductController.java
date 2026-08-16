@@ -21,9 +21,11 @@ import java.util.UUID;
 public class ProductController {
 
     private final ProductService productService;
+    private final com.prism.productintelligence.product.service.ProductIntelligenceService intelligenceService;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, com.prism.productintelligence.product.service.ProductIntelligenceService intelligenceService) {
         this.productService = productService;
+        this.intelligenceService = intelligenceService;
     }
 
     @PostMapping("/api/projects/{projectId}/products")
@@ -57,8 +59,8 @@ public class ProductController {
     }
 
     @GetMapping("/api/products/{productId}/intelligence")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getProductIntelligence(@PathVariable UUID productId) {
-        Map<String, Object> intelligence = productService.getProductIntelligence(productId);
+    public ResponseEntity<ApiResponse<com.prism.productintelligence.product.dto.ProductIntelligenceResponse>> getProductIntelligence(@PathVariable UUID productId) {
+        com.prism.productintelligence.product.dto.ProductIntelligenceResponse intelligence = intelligenceService.getProductIntelligence(productId);
         return ResponseEntity.ok(ApiResponse.success(intelligence));
     }
 }

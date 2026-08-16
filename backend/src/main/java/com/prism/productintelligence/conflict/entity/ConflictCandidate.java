@@ -30,7 +30,11 @@ public class ConflictCandidate extends BaseCreatedEntity {
     @Column(name = "value_number")
     private Double valueNumber;
 
-    private String unit;
+    @Column(name = "value_unit")
+    private String valueUnit;
+
+    @Column(name = "value_json")
+    private String valueJson;
 
     private Double confidence;
 
@@ -96,12 +100,20 @@ public class ConflictCandidate extends BaseCreatedEntity {
         this.valueNumber = valueNumber;
     }
 
-    public String getUnit() {
-        return unit;
+    public String getValueUnit() {
+        return valueUnit;
     }
 
-    public void setUnit(String unit) {
-        this.unit = unit;
+    public void setValueUnit(String valueUnit) {
+        this.valueUnit = valueUnit;
+    }
+
+    public String getValueJson() {
+        return valueJson;
+    }
+
+    public void setValueJson(String valueJson) {
+        this.valueJson = valueJson;
     }
 
     public Double getConfidence() {

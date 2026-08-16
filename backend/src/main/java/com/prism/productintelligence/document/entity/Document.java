@@ -47,6 +47,9 @@ public class Document extends BaseEntity {
     @Column(name = "mime_type")
     private String mimeType;
 
+    @Column(name = "url")
+    private String url;
+
     @Column(name = "content_hash")
     private String contentHash;
 
@@ -129,6 +132,9 @@ public class Document extends BaseEntity {
     public void setMimeType(String mimeType) {
         this.mimeType = mimeType;
     }
+
+    public String getUrl() { return url; }
+    public void setUrl(String url) { this.url = url; }
 
     public String getContentHash() {
         return contentHash;

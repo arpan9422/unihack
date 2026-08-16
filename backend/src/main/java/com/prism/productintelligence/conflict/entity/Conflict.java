@@ -29,6 +29,12 @@ public class Conflict extends BaseEntity {
 
     @Column(name = "attribute_name", nullable = false)
     private String attributeName;
+    
+    @Column(name = "normalized_name")
+    private String normalizedName;
+
+    @Column(name = "description")
+    private String description;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
@@ -89,17 +95,13 @@ public class Conflict extends BaseEntity {
         this.jobId = jobId;
     }
 
-    public String getAttributeName() {
-        return attributeName;
-    }
-
-    public void setAttributeName(String attributeName) {
-        this.attributeName = attributeName;
-    }
-
-    public ConflictType getConflictType() {
-        return conflictType;
-    }
+    public String getAttributeName() { return attributeName; }
+    public void setAttributeName(String attributeName) { this.attributeName = attributeName; }
+    public String getNormalizedName() { return normalizedName; }
+    public void setNormalizedName(String normalizedName) { this.normalizedName = normalizedName; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public ConflictType getConflictType() { return conflictType; }
 
     public void setConflictType(ConflictType conflictType) {
         this.conflictType = conflictType;

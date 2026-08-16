@@ -14,7 +14,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -95,29 +94,6 @@ public class ProductService {
         productRepository.delete(product);
     }
 
-    /**
-     * Aggregated product intelligence endpoint.
-     * For now returns product identity + live status.
-     * Subsequent phases will populate attributes, sources, conflicts, etc.
-     */
-    @Transactional(readOnly = true)
-    public Map<String, Object> getProductIntelligence(UUID productId) {
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + productId));
-
-        return Map.of(
-                "productId",          product.getId(),
-                "productName",        product.getProductName(),
-                "brand",              product.getBrand()        != null ? product.getBrand()        : "",
-                "manufacturer",       product.getManufacturer() != null ? product.getManufacturer() : "",
-                "modelNumber",        product.getModelNumber()  != null ? product.getModelNumber()  : "",
-                "category",           product.getCategory()     != null ? product.getCategory()     : "",
-                "status",             product.getStatus(),
-                "overallConfidence",  product.getOverallConfidence() != null ? product.getOverallConfidence() : 0.0,
-                "currentJobId",       product.getCurrentJobId() != null ? product.getCurrentJobId().toString() : null,
-                "attributes",         java.util.List.of()   // populated in Phase 2
-        );
-    }
 
     // -------------------------------------------------------------------------
     // Private helpers

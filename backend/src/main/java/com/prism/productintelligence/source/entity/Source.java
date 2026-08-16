@@ -31,11 +31,17 @@ public class Source extends BaseEntity {
 
     private String title;
 
+    @Column(name = "name")
+    private String name;
+
     @Column(name = "domain_name")
     private String domainName;
 
     @Column(name = "reliability_score")
     private Double reliabilityScore;
+
+    @Column(name = "trust_score")
+    private Integer trustScore;
 
     @Column(name = "content_hash")
     private String contentHash;
@@ -91,6 +97,17 @@ public class Source extends BaseEntity {
     public void setTitle(String title) {
         this.title = title;
     }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Integer getTrustScore() { return trustScore; }
+    public void setTrustScore(Integer trustScore) { this.trustScore = trustScore; }
 
     public String getDomainName() {
         return domainName;

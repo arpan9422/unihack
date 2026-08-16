@@ -9,5 +9,6 @@ import java.util.UUID;
 
 @Repository
 public interface DocumentRepository extends JpaRepository<Document, UUID> {
+    List<Document> findBySourceId(UUID sourceId);
     List<Document> findByProductId(UUID productId);
 }

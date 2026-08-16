@@ -3,7 +3,6 @@ package com.prism.productintelligence.conflict.controller;
 import com.prism.productintelligence.common.dto.ApiResponse;
 import com.prism.productintelligence.conflict.dto.ConflictResponse;
 import com.prism.productintelligence.conflict.dto.ResolveConflictRequest;
-import com.prism.productintelligence.conflict.service.ConflictResolutionService;
 import com.prism.productintelligence.conflict.service.ConflictService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -17,11 +16,9 @@ import java.util.UUID;
 public class ConflictController {
 
     private final ConflictService conflictService;
-    private final ConflictResolutionService conflictResolutionService;
 
-    public ConflictController(ConflictService conflictService, ConflictResolutionService conflictResolutionService) {
+    public ConflictController(ConflictService conflictService) {
         this.conflictService = conflictService;
-        this.conflictResolutionService = conflictResolutionService;
     }
 
     @GetMapping("/api/products/{productId}/conflicts")
@@ -40,13 +37,13 @@ public class ConflictController {
     public ResponseEntity<ApiResponse<ConflictResponse>> resolveConflict(
             @PathVariable UUID conflictId,
             @Valid @RequestBody ResolveConflictRequest request) {
-        ConflictResponse response = conflictResolutionService.resolveConflict(conflictId, request);
+        ConflictResponse response = conflictService.resolveConflict(conflictId, request);
         return ResponseEntity.ok(ApiResponse.success("Conflict resolved successfully", response));
     }
 
     @PostMapping("/api/conflicts/{conflictId}/dismiss")
     public ResponseEntity<ApiResponse<ConflictResponse>> dismissConflict(@PathVariable UUID conflictId) {
-        ConflictResponse response = conflictResolutionService.dismissConflict(conflictId);
+        ConflictResponse response = conflictService.dismissConflict(conflictId);
         return ResponseEntity.ok(ApiResponse.success("Conflict dismissed", response));
     }
 }
