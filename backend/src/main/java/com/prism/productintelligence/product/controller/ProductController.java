@@ -2,7 +2,6 @@ package com.prism.productintelligence.product.controller;
 
 import com.prism.productintelligence.common.dto.ApiResponse;
 import com.prism.productintelligence.common.dto.PageResponse;
-import com.prism.productintelligence.document.entity.Document;
 import com.prism.productintelligence.product.dto.*;
 import com.prism.productintelligence.product.service.ExportService;
 import com.prism.productintelligence.product.service.ProductIntelligenceService;
@@ -10,10 +9,10 @@ import com.prism.productintelligence.product.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -37,6 +36,7 @@ public class ProductController {
     // -------------------------------------------------------------------------
 
     @PostMapping("/api/projects/{projectId}/products")
+    @PreAuthorize("@tenantSecurity.canAccessProject(#projectId)")
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
             @PathVariable UUID projectId,
             @Valid @RequestBody CreateProductRequest request) {
@@ -45,6 +45,7 @@ public class ProductController {
     }
 
     @GetMapping("/api/projects/{projectId}/products")
+    @PreAuthorize("@tenantSecurity.canAccessProject(#projectId)")
     public ResponseEntity<ApiResponse<PageResponse<ProductSummaryResponse>>> getProjectProducts(
             @PathVariable UUID projectId, Pageable pageable) {
         PageResponse<ProductSummaryResponse> response = productService.getProjectProducts(projectId, pageable);
@@ -52,12 +53,14 @@ public class ProductController {
     }
 
     @GetMapping("/api/products/{productId}")
+    @PreAuthorize("@tenantSecurity.canAccessProduct(#productId)")
     public ResponseEntity<ApiResponse<ProductResponse>> getProduct(@PathVariable UUID productId) {
         ProductResponse response = productService.getProduct(productId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @PatchMapping("/api/products/{productId}")
+    @PreAuthorize("@tenantSecurity.canAccessProduct(#productId)")
     public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(
             @PathVariable UUID productId, @RequestBody UpdateProductRequest request) {
         ProductResponse response = productService.updateProduct(productId, request);
@@ -65,6 +68,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/api/products/{productId}")
+    @PreAuthorize("@tenantSecurity.canAccessProduct(#productId)")
     public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable UUID productId) {
         productService.deleteProduct(productId);
         return ResponseEntity.ok(ApiResponse.success("Product deleted successfully", null));
@@ -75,6 +79,7 @@ public class ProductController {
     // -------------------------------------------------------------------------
 
     @GetMapping("/api/products/{productId}/intelligence")
+    @PreAuthorize("@tenantSecurity.canAccessProduct(#productId)")
     public ResponseEntity<ApiResponse<ProductIntelligenceResponse>> getProductIntelligence(
             @PathVariable UUID productId) {
         ProductIntelligenceResponse intelligence = intelligenceService.getProductIntelligence(productId);
@@ -86,6 +91,7 @@ public class ProductController {
     // -------------------------------------------------------------------------
 
     @GetMapping("/api/products/{productId}/export")
+    @PreAuthorize("@tenantSecurity.canAccessProduct(#productId)")
     public ResponseEntity<?> exportProduct(
             @PathVariable UUID productId,
             @RequestParam(value = "format", defaultValue = "json") String format) {
@@ -100,7 +106,6 @@ public class ProductController {
                     .build());
             return new ResponseEntity<>(csvBytes, headers, HttpStatus.OK);
         } else {
-            // Default: JSON export
             ProductIntelligenceResponse intelligence = exportService.exportAsJson(productId);
             return ResponseEntity.ok(ApiResponse.success(intelligence));
         }

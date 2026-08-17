@@ -7,6 +7,7 @@ import com.prism.productintelligence.report.service.ReportService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public class ReportController {
     }
 
     @PostMapping("/api/products/{productId}/reports")
+    @PreAuthorize("@tenantSecurity.canAccessProduct(#productId)")
     public ResponseEntity<ApiResponse<ReportResponse>> requestReport(
             @PathVariable UUID productId,
             @Valid @RequestBody ReportRequest request) {
@@ -31,12 +33,14 @@ public class ReportController {
     }
 
     @GetMapping("/api/products/{productId}/reports")
+    @PreAuthorize("@tenantSecurity.canAccessProduct(#productId)")
     public ResponseEntity<ApiResponse<List<ReportResponse>>> getProductReports(@PathVariable UUID productId) {
         List<ReportResponse> response = reportService.getProductReports(productId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @GetMapping("/api/reports/{reportId}")
+    @PreAuthorize("@tenantSecurity.canAccessReport(#reportId)")
     public ResponseEntity<ApiResponse<ReportResponse>> getReport(@PathVariable UUID reportId) {
         ReportResponse response = reportService.getReport(reportId);
         return ResponseEntity.ok(ApiResponse.success(response));
