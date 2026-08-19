@@ -1,0 +1,65 @@
+# Self-hosted web acquisition services for the AI backend.
+#
+# These are the ONLY infrastructure services required by the new web
+# acquisition boundary (Firecrawl was retired):
+#
+#   - searxng   : web search over the SearXNG JSON API (no API key).
+#   - crawl4ai  : scraping / browser interaction / bounded crawling
+#                 (Chromium + Playwright live inside this container).
+#
+# The AI service talks to both over plain HTTP. No database, message
+# broker, object store, or vector store is part of this stack.
+#
+# Notes:
+#   - SearXNG images are pinned to a dated tag; a settings file at
+#     ./infra/searxng/settings.yml enables the JSON output format that the
+#     AI service's SearXNG client relies on.
+#   - Crawl4AI is pinned to 0.8.x. 0.9.x enabled authentication by default
+#     and changed the self-hosted server API (breaking); 0.8.x stays
+#     unauthenticated by default, matching the client.
+#
+# Start:
+#   docker compose up -d
+#
+# Verify:
+#   curl "http://localhost:8888/search?q=test&format=json"   (SearXNG)
+#   curl "http://localhost:11235/"                            (Crawl4AI)
+#
+# Then set SEARXNG_URL / CRAWL4AI_URL in the AI service .env
+# (see ai-service/.env.example).
+
+services:
+  searxng:
+    image: searxng/searxng:2026.8.14-094c33d40
+    container_name: unihack-searxng
+    restart: unless-stopped
+    ports:
+      - "8888:8080"
+    environment:
+      SEARXNG_BASE_URL: "http://localhost:8888/"
+    volumes:
+      - ./infra/searxng:/etc/searxng
+    healthcheck:
+      test: ["CMD", "wget", "-q","-O","/dev/null", "http://localhost:8080/search?q=test&format=json"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  crawl4ai:
+    image: unclecode/crawl4ai:0.8.9
+    container_name: unihack-crawl4ai
+    restart: unless-stopped
+    ports:
+      - "11235:11235"
+    volumes:
+      - crawl4ai-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q","--spider", "http://localhost:11235/playground/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  crawl4ai-data:

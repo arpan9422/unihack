@@ -1,0 +1,31 @@
+# SearXNG configuration for the Unihack web acquisition boundary.
+#
+# `use_default_settings: true` keeps the standard engine/search settings
+# while this file only overrides the parts we need:
+#
+#   - `search.formats`: the default image only serves HTML. The AI service
+#     SearXNG client queries `format=json`, so JSON must be enabled here.
+#
+# Mounted into the container at /etc/searxng (see docker-compose.yml).
+
+use_default_settings: true
+
+server:
+  secret_key: "unihack-local-searxng-secret-key"
+
+search:
+  formats:
+    - html
+    - json
+
+# Engines confirmed blocked/rate-limited from the current outbound IP
+# (see SearXNG diagnostics). Bing and Wikipedia remain enabled.
+engines:
+  - name: brave
+    disabled: true
+  - name: duckduckgo
+    disabled: true
+  - name: qwant
+    disabled: true
+  - name: startpage
+    disabled: true

@@ -247,7 +247,7 @@ Clients communicate with external services.
 Do not create 12 Spring services for the 12 AI pipeline stages. Those
 stages belong to Python/LangGraph.
 
-Do not add LLM logic, Firecrawl logic, OCR, RAG or vector search to the
+Do not add LLM logic, web research (SearXNG/Crawl4AI) logic, OCR, RAG or vector search to the
 Spring controllers/services.
 
 Create the folders first, then implement features incrementally.

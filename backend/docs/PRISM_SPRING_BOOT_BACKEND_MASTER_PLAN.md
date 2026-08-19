@@ -21,7 +21,7 @@ Spring Boot
 Python AI / LangGraph
       |
       +-- web research
-      +-- Firecrawl
+      +-- web research (SearXNG/Crawl4AI)
       +-- PDF/OCR
       +-- LLM extraction
       +-- RAG
