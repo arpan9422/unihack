@@ -12,11 +12,14 @@ public class ReportResponse {
     private UUID id;
     private UUID productId;
     private UUID projectId;
+    private UUID jobId;
     private ReportType reportType;
     private ReportFormat reportFormat;
     private ReportStatus status;
     private String storagePath;
+    private Long fileSize;
     private Instant createdAt;
+    private Instant updatedAt;
 
     public UUID getId() {
         return id;
@@ -40,6 +43,14 @@ public class ReportResponse {
 
     public void setProjectId(UUID projectId) {
         this.projectId = projectId;
+    }
+
+    public UUID getJobId() {
+        return jobId;
+    }
+
+    public void setJobId(UUID jobId) {
+        this.jobId = jobId;
     }
 
     public ReportType getReportType() {
@@ -74,11 +85,27 @@ public class ReportResponse {
         this.storagePath = storagePath;
     }
 
+    public Long getFileSize() {
+        return fileSize;
+    }
+
+    public void setFileSize(Long fileSize) {
+        this.fileSize = fileSize;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

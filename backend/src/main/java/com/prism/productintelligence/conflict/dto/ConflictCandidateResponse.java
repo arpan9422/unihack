@@ -6,11 +6,13 @@ public class ConflictCandidateResponse {
 
     private UUID id;
     private UUID conflictId;
-    private String candidateValue;
+    private String valueText;
+    private Double valueNumber;
     private UUID sourceId;
     private String sourceUrl;
     private Double confidence;
     private String snippet;
+    private Boolean isSelected;
 
     public UUID getId() {
         return id;
@@ -28,12 +30,28 @@ public class ConflictCandidateResponse {
         this.conflictId = conflictId;
     }
 
-    public String getCandidateValue() {
-        return candidateValue;
+    public String getValueText() {
+        return valueText;
     }
 
-    public void setCandidateValue(String candidateValue) {
-        this.candidateValue = candidateValue;
+    public void setValueText(String valueText) {
+        this.valueText = valueText;
+    }
+
+    public Double getValueNumber() {
+        return valueNumber;
+    }
+
+    public void setValueNumber(Double valueNumber) {
+        this.valueNumber = valueNumber;
+    }
+
+    public Boolean getIsSelected() {
+        return isSelected;
+    }
+
+    public void setIsSelected(Boolean isSelected) {
+        this.isSelected = isSelected;
     }
 
     public UUID getSourceId() {

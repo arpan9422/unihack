@@ -17,7 +17,21 @@ public class SourceService {
     }
 
     public List<SourceResponse> getProductSources(UUID productId) {
-        // TODO: Implement list product sources
-        return List.of();
+        return sourceRepository.findByProductId(productId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private SourceResponse toResponse(com.prism.productintelligence.source.entity.Source source) {
+        SourceResponse r = new SourceResponse();
+        r.setId(source.getId());
+        r.setProductId(source.getProductId());
+        r.setSourceUrl(source.getUrl());
+        r.setSourceType(source.getSourceType());
+        r.setTitle(source.getTitle());
+        r.setDomainName(source.getDomainName());
+        r.setReliabilityScore(source.getTrustScore() != null ? source.getTrustScore().doubleValue() : null);
+        r.setCreatedAt(source.getCreatedAt());
+        return r;
     }
 }

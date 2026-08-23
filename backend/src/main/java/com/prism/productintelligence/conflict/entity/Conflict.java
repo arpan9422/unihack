@@ -5,6 +5,8 @@ import com.prism.productintelligence.enums.ConflictStatus;
 import com.prism.productintelligence.enums.ConflictType;
 import com.prism.productintelligence.enums.ResolutionMethod;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -27,12 +29,20 @@ public class Conflict extends BaseEntity {
 
     @Column(name = "attribute_name", nullable = false)
     private String attributeName;
+    
+    @Column(name = "normalized_name")
+    private String normalizedName;
+
+    @Column(name = "description")
+    private String description;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "conflict_type", nullable = false)
     private ConflictType conflictType = ConflictType.VALUE_MISMATCH;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private ConflictStatus status = ConflictStatus.OPEN;
 
@@ -40,6 +50,7 @@ public class Conflict extends BaseEntity {
     private String resolvedValue;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "resolution_method")
     private ResolutionMethod resolutionMethod;
 
@@ -84,17 +95,13 @@ public class Conflict extends BaseEntity {
         this.jobId = jobId;
     }
 
-    public String getAttributeName() {
-        return attributeName;
-    }
-
-    public void setAttributeName(String attributeName) {
-        this.attributeName = attributeName;
-    }
-
-    public ConflictType getConflictType() {
-        return conflictType;
-    }
+    public String getAttributeName() { return attributeName; }
+    public void setAttributeName(String attributeName) { this.attributeName = attributeName; }
+    public String getNormalizedName() { return normalizedName; }
+    public void setNormalizedName(String normalizedName) { this.normalizedName = normalizedName; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public ConflictType getConflictType() { return conflictType; }
 
     public void setConflictType(ConflictType conflictType) {
         this.conflictType = conflictType;

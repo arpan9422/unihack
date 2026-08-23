@@ -4,6 +4,7 @@ import com.prism.productintelligence.common.dto.ApiResponse;
 import com.prism.productintelligence.ingestion.dto.ImportSummaryResponse;
 import com.prism.productintelligence.ingestion.service.CsvIngestionService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,6 +21,7 @@ public class IngestionController {
     }
 
     @PostMapping("/api/projects/{projectId}/products/import")
+    @PreAuthorize("@tenantSecurity.canAccessProject(#projectId)")
     public ResponseEntity<ApiResponse<ImportSummaryResponse>> importProductsCsv(
             @PathVariable UUID projectId,
             @RequestParam("file") MultipartFile file) {

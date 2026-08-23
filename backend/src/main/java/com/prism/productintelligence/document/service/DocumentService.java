@@ -17,7 +17,23 @@ public class DocumentService {
     }
 
     public List<DocumentResponse> getProductDocuments(UUID productId) {
-        // TODO: Implement list product documents
-        return List.of();
+        return documentRepository.findByProductId(productId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private DocumentResponse toResponse(com.prism.productintelligence.document.entity.Document doc) {
+        DocumentResponse r = new DocumentResponse();
+        r.setId(doc.getId());
+        r.setProductId(doc.getProductId());
+        r.setSourceId(doc.getSourceId());
+        r.setFileName(doc.getFileName());
+        r.setDocumentType(doc.getDocumentType());
+        r.setStoragePath(doc.getStoragePath());
+        r.setStatus(doc.getStatus());
+        r.setFileSize(doc.getFileSize());
+        r.setMimeType(doc.getMimeType());
+        r.setCreatedAt(doc.getCreatedAt());
+        return r;
     }
 }

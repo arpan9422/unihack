@@ -4,6 +4,7 @@ import com.prism.productintelligence.common.dto.ApiResponse;
 import com.prism.productintelligence.source.dto.SourceResponse;
 import com.prism.productintelligence.source.service.SourceService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +24,7 @@ public class SourceController {
     }
 
     @GetMapping("/api/products/{productId}/sources")
+    @PreAuthorize("@tenantSecurity.canAccessProduct(#productId)")
     public ResponseEntity<ApiResponse<List<SourceResponse>>> getProductSources(@PathVariable UUID productId) {
         List<SourceResponse> response = sourceService.getProductSources(productId);
         return ResponseEntity.ok(ApiResponse.success(response));

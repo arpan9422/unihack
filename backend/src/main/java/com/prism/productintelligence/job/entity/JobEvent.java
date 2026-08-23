@@ -22,6 +22,7 @@ public class JobEvent extends BaseCreatedEntity {
     private String eventType;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private PipelineStage stage;
 
     private Integer progress;

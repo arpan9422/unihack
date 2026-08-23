@@ -42,12 +42,14 @@ public class ProductAttribute extends BaseEntity {
     private String valueJson;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private AttributeStatus status = AttributeStatus.UNVERIFIED;
 
     private Double confidence;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "validation_status")
     private ValidationStatus validationStatus = ValidationStatus.NOT_CHECKED;
 
