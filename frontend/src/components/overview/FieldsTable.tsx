@@ -1,21 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { ProductField } from "@/types";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { FileText, Edit2 } from "lucide-react";
+import { FileText, Edit2, ExternalLink } from "lucide-react";
 
 interface FieldsTableProps {
-  fields: ProductField[];
+  fields: any[];
 }
 
-type TabKey = "All Fields" | "About" | "Specifications" | "Compliance" | "Commercial";
+type TabKey = "All Fields" | "Specifications" | "About" | "Compliance" | "Commercial";
 
 export function FieldsTable({ fields }: FieldsTableProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("All Fields");
 
-  const tabs: TabKey[] = ["All Fields", "About", "Specifications", "Compliance", "Commercial"];
+  const tabs: TabKey[] = ["All Fields", "Specifications", "About", "Compliance", "Commercial"];
 
   const filteredFields = activeTab === "All Fields" 
     ? fields 
@@ -23,7 +22,6 @@ export function FieldsTable({ fields }: FieldsTableProps) {
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-      {/* Tabs */}
       <div className="flex border-b border-gray-200 bg-gray-50/50 px-2 pt-2">
         {tabs.map(tab => (
           <button
@@ -31,7 +29,7 @@ export function FieldsTable({ fields }: FieldsTableProps) {
             onClick={() => setActiveTab(tab)}
             className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab 
-                ? "border-blue-600 text-blue-600 bg-white rounded-t-lg" 
+                ? "border-indigo-600 text-indigo-600 bg-white rounded-t-lg" 
                 : "border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-t-lg"
             }`}
           >
@@ -40,7 +38,6 @@ export function FieldsTable({ fields }: FieldsTableProps) {
         ))}
       </div>
 
-      {/* Table */}
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
@@ -49,32 +46,32 @@ export function FieldsTable({ fields }: FieldsTableProps) {
               <th className="px-6 py-4 w-1/4">Value</th>
               <th className="px-6 py-4 w-1/6">Confidence</th>
               <th className="px-6 py-4 w-1/6">Source</th>
-              <th className="px-6 py-4 w-1/6">Validation Status</th>
+              <th className="px-6 py-4 w-1/6">Status</th>
               <th className="px-6 py-4 w-12 text-right"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 bg-white">
-            {filteredFields.map((field) => (
+            {filteredFields.map((field: any) => (
               <tr key={field.id} className="hover:bg-gray-50/50 transition-colors group">
                 <td className="px-6 py-4">
                   <div className="font-medium text-gray-900">{field.name}</div>
-                  <div className="text-xs text-gray-400 mt-0.5">{field.group}</div>
+                  {field.group && <div className="text-xs text-gray-400 mt-0.5">{field.group}</div>}
                 </td>
                 <td className="px-6 py-4 text-gray-900">{field.value}</td>
                 <td className="px-6 py-4">
-                  <ProgressBar value={field.confidence} />
+                  <ProgressBar value={field.confidence || 0} />
                 </td>
                 <td className="px-6 py-4">
-                  <div className="flex items-center gap-2 text-sm text-blue-600 hover:underline cursor-pointer">
+                  <div className="flex items-center gap-2 text-sm text-indigo-600 hover:underline cursor-pointer">
                     <FileText size={14} />
-                    {field.source}
+                    <span className="truncate max-w-[150px]">{field.source || 'AI'}</span>
                   </div>
                 </td>
                 <td className="px-6 py-4">
-                  <Badge status={field.validationStatus} />
+                  <Badge status={field.status || field.validationStatus} />
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <button className="text-gray-400 hover:text-blue-600 p-1.5 rounded hover:bg-blue-50 transition-colors opacity-0 group-hover:opacity-100">
+                  <button className="text-gray-400 hover:text-indigo-600 p-1.5 rounded hover:bg-indigo-50 transition-colors opacity-0 group-hover:opacity-100">
                     <Edit2 size={16} />
                   </button>
                 </td>

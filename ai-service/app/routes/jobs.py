@@ -139,6 +139,54 @@ async def submit_job(request: JobSubmissionRequest) -> JobSubmittedResponse:
         message="Job queued for execution",
     )
 
+@router.post("/{job_id}/retry", response_model=JobSubmittedResponse)
+async def retry_job(job_id: str) -> JobSubmittedResponse:
+    """Retry an existing job from where it left off."""
+    state = await get_job_state(job_id)
+    if not state:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    input_snapshot = state.get("input_snapshot", {})
+    pc_data = input_snapshot.get("product_context", {})
+    
+    # Remove any extra fields from pc_data before passing to ProductContext
+    valid_pc_fields = ProductContext.model_fields.keys()
+    filtered_pc_data = {k: v for k, v in pc_data.items() if k in valid_pc_fields}
+
+    # Enqueue to durable Redis queue using exact same thread_id
+    try:
+        enqueued = await enqueue_job_durable(
+            job_id=job_id,
+            thread_id=state["thread_id"],
+            project_id=state["project_id"],
+            product_id=state["product_id"],
+            product_context=ProductContext(**filtered_pc_data),
+            model=input_snapshot.get("model"),
+            max_selected=input_snapshot.get("max_selected", 20),
+            include_product_intelligence=input_snapshot.get("include_product_intelligence", True),
+            include_product_intelligence_feedback=input_snapshot.get("include_product_intelligence_feedback", False),
+            persist=input_snapshot.get("persist", True),
+        )
+        if not enqueued:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Job {job_id} is already enqueued",
+            )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Failed to enqueue retry job %s", job_id)
+        raise HTTPException(status_code=500, detail=f"Failed to enqueue job: {exc}")
+
+    return JobSubmittedResponse(
+        job_id=job_id,
+        thread_id=state["thread_id"],
+        project_id=state["project_id"],
+        product_id=state["product_id"],
+        status="QUEUED",
+        message="Job retry queued for execution",
+    )
+
 
 @router.get("/{job_id}", response_model=JobStatusResponse)
 async def get_job_status(job_id: str) -> JobStatusResponse:

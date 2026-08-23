@@ -15,7 +15,7 @@
 	<description>PRISM - Product Research &amp; Intelligence System Backend</description>
 	
 	<properties>
-		<java.version>21</java.version>
+		<java.version>17</java.version>
 	</properties>
 
 	<dependencies>
@@ -72,6 +72,19 @@
 			<artifactId>commons-csv</artifactId>
 			<version>1.12.0</version>
 		</dependency>
+
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.8.4</version>
+		</dependency>
+		<!-- Cloud Storage (S3 / MinIO) -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<version>2.20.109</version>
+		</dependency>
+
 	</dependencies>
 
 	<build>

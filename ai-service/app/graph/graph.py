@@ -1092,10 +1092,23 @@ async def invoke_with_tracing(
     set_trace_context(trace_ctx)
 
     try:
-        result = await graph.ainvoke(
-            initial_state,
-            config={"configurable": {"thread_id": thread_id}},
-        )
+        config = {"configurable": {"thread_id": thread_id}}
+        
+        # Check if the graph already finished in a previous run
+        if checkpointer:
+            current_state = await graph.aget_state(config)
+            if current_state and current_state.values:
+                # If there are no next nodes to execute, the graph is already finished
+                if not current_state.next:
+                    logger.info("Graph already finished for thread %s, skipping execution", thread_id)
+                    return current_state.values
+                else:
+                    logger.info("Resuming graph for thread %s from node %s", thread_id, current_state.next)
+                    # We pass None as input to resume exactly from where it left off without starting over
+                    result = await graph.ainvoke(None, config=config)
+                    return result
+
+        result = await graph.ainvoke(initial_state, config=config)
         return result
     except Exception as exc:
         client = _get_langfuse_client()

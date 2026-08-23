@@ -55,6 +55,15 @@ public class JobController {
         return ResponseEntity.ok(ApiResponse.success("Job retry initiated", response));
     }
 
+    @GetMapping("/api/jobs/{jobId}/pim")
+    @PreAuthorize("@tenantSecurity.canAccessJob(#jobId)")
+    public ResponseEntity<String> getJobPim(@PathVariable UUID jobId) {
+        String pimJson = jobService.getPimExport(jobId);
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/json")
+                .body(pimJson);
+    }
+
     @PostMapping("/api/jobs/{jobId}/cancel")
     @PreAuthorize("@tenantSecurity.canAccessJob(#jobId)")
     public ResponseEntity<ApiResponse<Void>> cancelJob(@PathVariable UUID jobId) {

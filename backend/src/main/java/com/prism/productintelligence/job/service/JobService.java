@@ -23,19 +23,31 @@ public class JobService {
     private final JobRepository jobRepository;
     private final ProductRepository productRepository;
     private final AiClient aiClient;
+    private final com.prism.productintelligence.storage.S3StorageService s3StorageService;
 
-    public JobService(JobRepository jobRepository, ProductRepository productRepository, AiClient aiClient) {
+    public JobService(JobRepository jobRepository, ProductRepository productRepository, AiClient aiClient, com.prism.productintelligence.storage.S3StorageService s3StorageService) {
         this.jobRepository = jobRepository;
         this.productRepository = productRepository;
         this.aiClient = aiClient;
+        this.s3StorageService = s3StorageService;
     }
 
     @Transactional
     public JobResponse createJob(UUID productId, CreateJobRequest request) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+                
+        // 1. Dispatch to AI Client asynchronously first to get the job_id
+        UUID aiJobId;
+        try {
+            aiJobId = aiClient.dispatchJob(product);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to dispatch job to AI backend", e);
+        }
 
+        // 2. Create the job using the returned UUID from the AI service
         Job job = new Job();
+        job.setId(aiJobId);
         job.setProductId(product.getId());
         job.setProjectId(product.getProjectId());
         job.setJobType(request.getJobType());
@@ -46,18 +58,9 @@ public class JobService {
 
         job = jobRepository.save(job);
         
-        // Also update product's current job
+        // 3. Update product's current job
         product.setCurrentJobId(job.getId());
         productRepository.save(product);
-
-        // Dispatch to AI Client asynchronously here
-        // Ideally this should happen after the transaction commits, 
-        // but for MVP it's acceptable here since Python is async.
-        try {
-            aiClient.dispatchJob(job, product);
-        } catch (Exception e) {
-            // Ignore if AI backend is down, we can retry later
-        }
 
         return mapToResponse(job);
     }
@@ -84,8 +87,20 @@ public class JobService {
     }
 
     public JobResponse retryJob(UUID jobId) {
-        // TODO: Implement retry job
-        return new JobResponse();
+        Job oldJob = jobRepository.findById(jobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
+        
+        try {
+            aiClient.retryJob(jobId);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to dispatch retry to AI backend", e);
+        }
+        
+        oldJob.setStatus(JobStatus.QUEUED);
+        oldJob.setErrorMessage(null);
+        oldJob = jobRepository.save(oldJob);
+        
+        return mapToResponse(oldJob);
     }
 
     private JobResponse mapToResponse(Job job) {
@@ -102,5 +117,21 @@ public class JobService {
         response.setErrorMessage(job.getErrorMessage());
         response.setCreatedAt(job.getCreatedAt());
         return response;
+    }
+
+    public String getPimExport(UUID jobId) {
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
+        
+        if (job.getStatus() != JobStatus.COMPLETED) {
+            throw new RuntimeException("Job is not completed yet.");
+        }
+        
+        String s3Key = "reports/" + job.getProjectId() + "/" + job.getProductId() + "/" + jobId + "/pim_export.json";
+        try {
+            return s3StorageService.getFileAsString(s3Key);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to fetch PIM export from S3: " + e.getMessage(), e);
+        }
     }
 }

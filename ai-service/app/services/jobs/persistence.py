@@ -321,6 +321,33 @@ async def persist_job_results(
         else:
             logger.warning("Failed to store canonical report: %s", put_result.error)
 
+        try:
+            from app.modules.product_intelligence.pim_exporter import export_to_pim_format
+            from app.modules.product_intelligence.canonical_report import ProductIntelligenceResponse
+            
+            # Reconstruct response to pass to export_to_pim_format
+            pi_resp = ProductIntelligenceResponse.model_validate(canonical_dict)
+            pim_dict = export_to_pim_format(pi_resp)
+            pim_json_bytes = json.dumps(pim_dict, indent=2).encode("utf-8")
+            pim_storage_key = f"reports/{project_uuid}/{product_uuid}/{job_uuid}/pim_export.json"
+            pim_put_result = await storage_service.put(
+                key=pim_storage_key,
+                data=pim_json_bytes,
+                content_type="application/json",
+                metadata={
+                    "project_id": str(project_uuid),
+                    "product_id": str(product_uuid),
+                    "job_id": str(job_uuid),
+                    "report_type": "PIM_EXPORT"
+                },
+            )
+            if pim_put_result.success:
+                logger.info("Successfully stored PIM export artifact to %s", pim_storage_key)
+            else:
+                logger.warning("Failed to store PIM export: %s", pim_put_result.error)
+        except Exception as pim_exc:
+            logger.warning("Failed to build/store PIM export artifact: %s", pim_exc)
+
         if isinstance(final_state, dict):
             final_state["product_intelligence_report"] = pi_report.model_dump()
             final_state["canonical_product_intelligence_response"] = canonical_dict
@@ -1119,7 +1146,7 @@ async def _upsert_product(session: AsyncSession, row: ProductRow) -> None:
             INSERT INTO projects (id, organization_id, name, slug, created_at, updated_at)
             SELECT :project_id, org.org_id, 'Default Project', :slug, NOW(), NOW()
             FROM org
-            ON CONFLICT (organization_id, slug)
+            ON CONFLICT (id)
                 DO UPDATE SET updated_at = NOW()
             RETURNING id
         """), {"project_id": row.project_id, "slug": slug})
@@ -1166,7 +1193,7 @@ async def _upsert_job(session: AsyncSession, row: JobRow) -> None:
             INSERT INTO projects (id, organization_id, name, slug, created_at, updated_at)
             SELECT :project_id, org.org_id, 'Default Project', :slug, NOW(), NOW()
             FROM org
-            ON CONFLICT (organization_id, slug)
+            ON CONFLICT (id)
                 DO UPDATE SET updated_at = NOW()
             RETURNING id
         """), {"project_id": row.project_id, "slug": slug})
@@ -1376,7 +1403,7 @@ async def _insert_report(session: AsyncSession, row: ReportRow) -> None:
             INSERT INTO projects (id, organization_id, name, slug, created_at, updated_at)
             SELECT :project_id, org.org_id, 'Default Project', :slug, NOW(), NOW()
             FROM org
-            ON CONFLICT (organization_id, slug)
+            ON CONFLICT (id)
                 DO UPDATE SET updated_at = NOW()
             RETURNING id
         """), {"project_id": row.project_id, "slug": slug})

@@ -1,9 +1,10 @@
 package com.prism.productintelligence.ai.client;
 
 import com.prism.productintelligence.ai.dto.AiJobRequest;
-import com.prism.productintelligence.job.entity.Job;
+import com.prism.productintelligence.ai.dto.AiJobResponse;
 import com.prism.productintelligence.product.entity.Product;
 import org.slf4j.Logger;
+import java.util.UUID;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -25,40 +26,91 @@ public class AiClient {
         this.callbackSecret = callbackSecret;
     }
 
-    public void dispatchJob(Job job, Product product) {
+    public UUID dispatchJob(Product product) {
         AiJobRequest request = new AiJobRequest();
-        request.setJobId(job.getId());
         request.setProductId(product.getId());
         request.setProjectId(product.getProjectId());
-        request.setJobType(job.getJobType());
-
-        AiJobRequest.ProductInput input = new AiJobRequest.ProductInput();
+        
+        AiJobRequest.ProductContext input = new AiJobRequest.ProductContext();
         input.setProductName(product.getProductName());
         input.setBrand(product.getBrand());
         input.setManufacturer(product.getManufacturer());
         input.setModelNumber(product.getModelNumber());
         input.setCategory(product.getCategory());
         input.setDescription(product.getDescription());
-        input.setSkuOrId(product.getSkuOrId());
+        input.setSku(product.getSkuOrId());
         
-        request.setInput(input);
+        request.setProductContext(input);
 
-        logger.info("Dispatching Job {} to AI backend at /internal/ai/jobs", job.getId());
+        logger.info("Dispatching Job for Product {} to AI backend at /jobs", product.getId());
+        String jsonBody;
+        try {
+            jsonBody = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(request);
+            logger.info("JSON payload: {}", jsonBody);
+        } catch (Exception ex) {
+            logger.error("Failed to serialize request: ", ex);
+            throw new RuntimeException("Failed to serialize request", ex);
+        }
 
         try {
-            // Send the request in a fire-and-forget manner or expect a quick 202 Accepted
-            restClient.post()
-                    .uri("/internal/ai/jobs")
-                    .header("X-Internal-Token", callbackSecret)
-                    .body(request)
-                    .retrieve()
-                    .toBodilessEntity();
+            java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
+                    .version(java.net.http.HttpClient.Version.HTTP_1_1)
+                    .build();
+            java.net.http.HttpRequest httpRequest = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("http://localhost:8000/jobs"))
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+
+            java.net.http.HttpResponse<String> httpResponse = client.send(httpRequest, java.net.http.HttpResponse.BodyHandlers.ofString());
             
-            logger.info("Successfully dispatched Job {} to AI backend", job.getId());
+            if (httpResponse.statusCode() >= 400) {
+                logger.error("AI backend rejected the request. Status: {}, Body: {}", httpResponse.statusCode(), httpResponse.body());
+                throw new RuntimeException("Failed to dispatch job to AI backend: " + httpResponse.body());
+            }
+            
+            AiJobResponse response = new com.fasterxml.jackson.databind.ObjectMapper().readValue(httpResponse.body(), AiJobResponse.class);
+            
+            if (response != null && response.getJobId() != null) {
+                logger.info("Successfully dispatched Job to AI backend. Received AI Job ID: {}", response.getJobId());
+                return response.getJobId();
+            } else {
+                throw new RuntimeException("Received null response or jobId from AI service");
+            }
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            String errorBody = e.getResponseBodyAsString();
+            logger.error("AI backend rejected the request. Status: {}, Body: {}", e.getStatusCode(), errorBody);
+            throw new RuntimeException("Failed to dispatch job to AI backend: " + errorBody, e);
         } catch (Exception e) {
-            logger.error("Failed to dispatch Job {} to AI backend: {}", job.getId(), e.getMessage());
-            // In a real app we might retry or set the job to FAILED if the network is down.
-            // For now, we log the error. The frontend can manually trigger a retry.
+            logger.error("Failed to dispatch Job to AI backend: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to dispatch job to AI backend", e);
+        }
+    }
+
+    public AiJobResponse retryJob(UUID jobId) {
+        logger.info("Retrying Job {} in AI backend", jobId);
+        try {
+            java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
+                    .version(java.net.http.HttpClient.Version.HTTP_1_1)
+                    .build();
+            java.net.http.HttpRequest httpRequest = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("http://localhost:8000/jobs/" + jobId.toString() + "/retry"))
+                    .header("Accept", "application/json")
+                    .POST(java.net.http.HttpRequest.BodyPublishers.noBody())
+                    .build();
+
+            java.net.http.HttpResponse<String> httpResponse = client.send(httpRequest, java.net.http.HttpResponse.BodyHandlers.ofString());
+            
+            if (httpResponse.statusCode() >= 400) {
+                logger.error("AI backend rejected the retry. Status: {}, Body: {}", httpResponse.statusCode(), httpResponse.body());
+                throw new RuntimeException("Failed to retry job in AI backend: " + httpResponse.body());
+            }
+            
+            return new com.fasterxml.jackson.databind.ObjectMapper().readValue(httpResponse.body(), AiJobResponse.class);
+        } catch (Exception e) {
+            logger.error("Failed to retry Job in AI backend: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to retry job in AI backend", e);
         }
     }
 }

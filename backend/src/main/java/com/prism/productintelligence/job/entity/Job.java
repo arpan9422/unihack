@@ -15,7 +15,6 @@ import java.util.UUID;
 public class Job extends BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "product_id", nullable = false)

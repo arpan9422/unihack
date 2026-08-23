@@ -2,13 +2,19 @@ export type ValidationStatus = "Verified" | "Partially Verified" | "Needs Review
 
 export interface Product {
   id: string;
-  title: string;
-  brand: string;
-  category: string;
-  confidence: number;
-  validationStatus: ValidationStatus;
-  lastUpdated: string;
-  imageUrl?: string;
+  projectId: string;
+  productName: string;
+  brand?: string;
+  manufacturer?: string;
+  modelNumber?: string;
+  category?: string;
+  description?: string;
+  skuOrId?: string;
+  status: string;
+  currentJobId?: string;
+  overallConfidence?: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ProductField {
@@ -80,4 +86,121 @@ export interface ExtractionHighlight {
   extractedValue: string;
   confidence: number;
   box: { x: number; y: number; width: number; height: number };
+}
+
+// Backend-aligned types
+export interface Attribute {
+  id: string;
+  productId: string;
+  attributeName: string;
+  normalizedName: string;
+  valueText?: string;
+  valueNumber?: number;
+  valueUnit?: string;
+  valueJson?: string;
+  status: string;
+  confidence?: number;
+  validationStatus: string;
+  createdAt: string;
+}
+
+export interface Source {
+  id: string;
+  productId: string;
+  sourceUrl: string;
+  sourceType: string;
+  title?: string;
+  domainName?: string;
+  reliabilityScore?: number;
+  createdAt: string;
+}
+
+export interface Conflict {
+  id: string;
+  productId: string;
+  attributeId?: string;
+  attributeName: string;
+  conflictType: string;
+  status: string;
+  resolvedValue?: string;
+  resolutionMethod?: string;
+  resolutionReason?: string;
+  candidates?: ConflictCandidate[];
+  createdAt: string;
+}
+
+export interface ConflictCandidate {
+  id: string;
+  conflictId: string;
+  valueText?: string;
+  valueNumber?: number;
+  sourceId?: string;
+  sourceUrl?: string;
+  confidence?: number;
+  snippet?: string;
+  isSelected: boolean;
+}
+
+export interface Evidence {
+  id: string;
+  attributeId: string;
+  sourceId?: string;
+  documentId?: string;
+  sourceUrl?: string;
+  snippet?: string;
+  pageNumber?: number;
+  extractionMethod: string;
+  confidence?: number;
+  createdAt: string;
+}
+
+export interface Job {
+  id: string;
+  productId: string;
+  projectId: string;
+  jobType: string;
+  status: string;
+  currentStage?: string;
+  progress: number;
+  startedAt?: string;
+  completedAt?: string;
+  errorMessage?: string;
+  createdAt: string;
+}
+
+export interface JobEvent {
+  id: number;
+  jobId: string;
+  eventType: string;
+  stage?: string;
+  progress?: number;
+  message?: string;
+  createdAt: string;
+}
+
+export interface Report {
+  id: string;
+  productId: string;
+  projectId: string;
+  jobId?: string;
+  reportType: string;
+  reportFormat: string;
+  status: string;
+  storagePath?: string;
+  fileSize?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Document {
+  id: string;
+  productId: string;
+  sourceId?: string;
+  fileName: string;
+  documentType: string;
+  status: string;
+  fileSize?: number;
+  mimeType?: string;
+  url?: string;
+  createdAt: string;
 }

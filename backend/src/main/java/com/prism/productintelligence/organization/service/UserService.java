@@ -17,18 +17,22 @@ public class UserService {
 
     @Transactional
     public User createUser(CreateUserRequest request) {
-        User user = new User();
-        // Allow syncing explicit ID from Clerk
-        if (request.getId() != null) {
-            user.setId(request.getId());
-        }
-        user.setEmail(request.getEmail());
-        String fullName = "";
-        if (request.getFirstName() != null) fullName += request.getFirstName();
-        if (request.getLastName() != null) fullName += (fullName.isEmpty() ? "" : " ") + request.getLastName();
-        user.setName(fullName.isEmpty() ? null : fullName);
-        user.setAvatarUrl(request.getAvatarUrl());
-        
-        return userRepository.save(user);
+        // MVP: act as get-or-create to avoid duplicate key errors on repeated logins
+        return userRepository.findByEmail(request.getEmail())
+                .orElseGet(() -> {
+                    User user = new User();
+                    // Allow syncing explicit ID from Clerk
+                    if (request.getId() != null) {
+                        user.setId(request.getId());
+                    }
+                    user.setEmail(request.getEmail());
+                    String fullName = "";
+                    if (request.getFirstName() != null) fullName += request.getFirstName();
+                    if (request.getLastName() != null) fullName += (fullName.isEmpty() ? "" : " ") + request.getLastName();
+                    user.setName(fullName.isEmpty() ? null : fullName);
+                    user.setAvatarUrl(request.getAvatarUrl());
+                    
+                    return userRepository.save(user);
+                });
     }
 }

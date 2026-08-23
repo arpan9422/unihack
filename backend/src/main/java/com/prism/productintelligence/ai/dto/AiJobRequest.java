@@ -1,26 +1,48 @@
 package com.prism.productintelligence.ai.dto;
 
-import com.prism.productintelligence.enums.JobType;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.UUID;
 
 public class AiJobRequest {
-    private UUID jobId;
-    private UUID productId;
+
+    @JsonProperty("product_context")
+    private ProductContext productContext;
+
+    @JsonProperty("project_id")
     private UUID projectId;
-    private JobType jobType;
-    private ProductInput input;
 
-    public static class ProductInput {
+    @JsonProperty("product_id")
+    private UUID productId;
+
+    @JsonProperty("persist")
+    private boolean persist = true;
+
+    @JsonProperty("include_product_intelligence_feedback")
+    private boolean includeProductIntelligenceFeedback = true;
+
+    public static class ProductContext {
+        @JsonProperty("product_name")
         private String productName;
+
+        @JsonProperty("brand")
         private String brand;
+
+        @JsonProperty("manufacturer")
         private String manufacturer;
+
+        @JsonProperty("model_number")
         private String modelNumber;
+
+        @JsonProperty("category")
         private String category;
+
+        @JsonProperty("description")
         private String description;
-        private String skuOrId;
 
-        // Getters and Setters
+        @JsonProperty("sku")
+        private String sku;
 
+        @JsonProperty("product_name")
         public String getProductName() {
             return productName;
         }
@@ -29,6 +51,7 @@ public class AiJobRequest {
             this.productName = productName;
         }
 
+        @JsonProperty("brand")
         public String getBrand() {
             return brand;
         }
@@ -37,6 +60,7 @@ public class AiJobRequest {
             this.brand = brand;
         }
 
+        @JsonProperty("manufacturer")
         public String getManufacturer() {
             return manufacturer;
         }
@@ -45,6 +69,7 @@ public class AiJobRequest {
             this.manufacturer = manufacturer;
         }
 
+        @JsonProperty("model_number")
         public String getModelNumber() {
             return modelNumber;
         }
@@ -53,6 +78,7 @@ public class AiJobRequest {
             this.modelNumber = modelNumber;
         }
 
+        @JsonProperty("category")
         public String getCategory() {
             return category;
         }
@@ -61,6 +87,7 @@ public class AiJobRequest {
             this.category = category;
         }
 
+        @JsonProperty("description")
         public String getDescription() {
             return description;
         }
@@ -69,33 +96,26 @@ public class AiJobRequest {
             this.description = description;
         }
 
-        public String getSkuOrId() {
-            return skuOrId;
+        @JsonProperty("sku")
+        public String getSku() {
+            return sku;
         }
 
-        public void setSkuOrId(String skuOrId) {
-            this.skuOrId = skuOrId;
+        public void setSku(String sku) {
+            this.sku = sku;
         }
     }
 
-    // Getters and Setters
-
-    public UUID getJobId() {
-        return jobId;
+    @JsonProperty("product_context")
+    public ProductContext getProductContext() {
+        return productContext;
     }
 
-    public void setJobId(UUID jobId) {
-        this.jobId = jobId;
+    public void setProductContext(ProductContext productContext) {
+        this.productContext = productContext;
     }
 
-    public UUID getProductId() {
-        return productId;
-    }
-
-    public void setProductId(UUID productId) {
-        this.productId = productId;
-    }
-
+    @JsonProperty("project_id")
     public UUID getProjectId() {
         return projectId;
     }
@@ -104,19 +124,30 @@ public class AiJobRequest {
         this.projectId = projectId;
     }
 
-    public JobType getJobType() {
-        return jobType;
+    @JsonProperty("product_id")
+    public UUID getProductId() {
+        return productId;
     }
 
-    public void setJobType(JobType jobType) {
-        this.jobType = jobType;
+    public void setProductId(UUID productId) {
+        this.productId = productId;
     }
 
-    public ProductInput getInput() {
-        return input;
+    @JsonProperty("persist")
+    public boolean isPersist() {
+        return persist;
     }
 
-    public void setInput(ProductInput input) {
-        this.input = input;
+    public void setPersist(boolean persist) {
+        this.persist = persist;
+    }
+
+    @JsonProperty("include_product_intelligence_feedback")
+    public boolean isIncludeProductIntelligenceFeedback() {
+        return includeProductIntelligenceFeedback;
+    }
+
+    public void setIncludeProductIntelligenceFeedback(boolean includeProductIntelligenceFeedback) {
+        this.includeProductIntelligenceFeedback = includeProductIntelligenceFeedback;
     }
 }
