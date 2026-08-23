@@ -148,7 +148,7 @@ def _strip_tracking_params(url: str) -> str:
 
 
 class SearchExecutor:
-    """Executes a DiscoveryPlan through TrailSearch/SearXNG.
+    """Executes a DiscoveryPlan through TrailSearch/Firecrawl.
 
     Use ``get_search_executor()`` to get the singleton instance.
     """
@@ -201,6 +201,7 @@ class SearchExecutor:
                         seen_urls=query_seen_urls,
                         max_sources=plan.max_sources,
                         brand_domains=brand_domains,
+                        product_context=product_context,
                     )
                 except (WebAcquisitionAuthError, WebAcquisitionRateLimitError, WebAcquisitionAPIError) as exc:
                     raise SearchExecutionError(
@@ -241,6 +242,7 @@ class SearchExecutor:
         seen_urls: Set[str],
         max_sources: int,
         brand_domains: Set[str],
+        product_context: Optional[ProductContext] = None,
     ) -> List[CandidateSource]:
         """Execute a single query and return discovered sources.
 
@@ -268,6 +270,18 @@ class SearchExecutor:
             max_results=max_sources,
         )
 
+        # --- NEW LLM RELEVANCE FILTER ---
+        if product_context and results:
+            from app.modules.source_discovery.relevance import RelevanceFilter
+            from app.services.llm import get_llm_service
+            
+            relevance_filter = RelevanceFilter(get_llm_service())
+            relevant_urls_list = await relevance_filter.filter(results, product_context)
+            relevant_urls = set(relevant_urls_list)
+            
+            # Keep only the results that the LLM approved
+            results = [r for r in results if r.url in relevant_urls]
+
         # Convert to CandidateSource
         candidates: List[CandidateSource] = []
 
@@ -278,6 +292,7 @@ class SearchExecutor:
                 source_types=source_types,
                 seen_urls=seen_urls,
                 brand_domains=brand_domains,
+                product_context=product_context,
             )
             if candidate is not None:
                 candidates.append(candidate)
@@ -291,6 +306,7 @@ class SearchExecutor:
         source_types: List[SourceType],
         seen_urls: Set[str],
         brand_domains: Set[str],
+        product_context: Optional[ProductContext] = None,
     ) -> Optional[CandidateSource]:
         """Convert a normalized search result to a CandidateSource.
 
@@ -349,6 +365,10 @@ class SearchExecutor:
                 "Discarding low-relevance result (no query overlap): %s", result.url
             )
             return None
+
+        # [REMOVED] The old hardcoded _has_product_overlap gate has been replaced
+        # by the batch LLM RelevanceFilter which already pre-filtered the results list.
+
 
         # Build metadata
         metadata: Dict = {
@@ -468,6 +488,8 @@ class SearchExecutor:
                 return True
 
         return False
+
+
 
     def _calculate_relevance(
         self,

@@ -20,6 +20,7 @@ is NEVER checkpointed into Redis.
 """
 import logging
 from typing import Optional
+from langfuse import observe
 
 from langgraph.graph import END, START, StateGraph
 
@@ -80,6 +81,7 @@ def _coerce_selected_source(s):
     raise TypeError(f"Unsupported source type: {type(s).__name__}")
 
 
+@observe()
 async def _evidence_acquisition(state: GraphState) -> dict:
     """Evidence Acquisition node: fetch evidence from selected sources.
 
@@ -136,7 +138,37 @@ async def _evidence_acquisition(state: GraphState) -> dict:
             result = await fetch_evidence_batch(
                 sources,
                 storage_service=storage_service,
+                job_id=state.get("job_id"),
             )
+
+            # Parse downloaded artifacts using OCR (Stage 1.5)
+            try:
+                from app.modules.document_parsing.service import parse_document
+                for item in result.evidence_items:
+                    for art in getattr(item, "artifacts", []):
+                        if getattr(art, "storage_key", None) and storage_service:
+                            try:
+                                logger.info(f"Parsing downloaded artifact: {art.url}")
+                                get_result = await storage_service.get(art.storage_key)
+                                
+                                if get_result and getattr(get_result, "success", False):
+                                    parsed = await parse_document(
+                                        content=get_result.data,
+                                        content_type=art.content_type,
+                                        source_url=art.url
+                                    )
+                                    art.parsed_text = parsed.full_text
+                                    
+                                    # Inject parsed text into item's markdown
+                                    if art.parsed_text:
+                                        item.markdown = (item.markdown or "") + f"\n\n--- ARTIFACT DOCUMENT: {art.title} ---\n\n{art.parsed_text}"
+                                        logger.info(f"Successfully OCR parsed and injected {len(art.parsed_text)} chars from {art.url}")
+                            except Exception as e:
+                                logger.warning(f"Failed to parse artifact {art.url}: {e}")
+            except ImportError:
+                logger.warning("Could not import document_parsing.service; skipping OCR parsing.")
+            except Exception as e:
+                logger.warning(f"Error during artifact parsing phase: {e}")
 
             # Build state update with serialized evidence items
             evidence_items = [item.model_dump() for item in result.evidence_items]
@@ -198,6 +230,7 @@ def _process(state: GraphState) -> dict:
         return result
 
 
+@observe()
 async def _product_intelligence(state: GraphState) -> dict:
     """Product Intelligence node: run the full product intelligence pipeline.
 
@@ -308,6 +341,7 @@ async def _product_intelligence(state: GraphState) -> dict:
             }
 
 
+@observe()
 async def _product_intelligence_feedback(state: GraphState) -> dict:
     """Product Intelligence Feedback node: run the bounded feedback loop.
 
@@ -423,6 +457,7 @@ async def _product_intelligence_feedback(state: GraphState) -> dict:
             }
 
 
+@observe()
 async def _category_resolution(state: GraphState) -> dict:
     """Stage Node 1: Resolve category profile and expected taxonomy attributes."""
     from app.modules.attribute_extraction.taxonomy import resolve_category_profile, get_expected_attributes_for_product
@@ -445,6 +480,7 @@ async def _category_resolution(state: GraphState) -> dict:
         return out
 
 
+@observe()
 async def _source_discovery_stage(state: GraphState) -> dict:
     """Stage Node 2: Category-aware source discovery."""
     from app.modules.source_discovery.orchestrator import get_source_discovery_orchestrator
@@ -470,6 +506,7 @@ async def _source_discovery_stage(state: GraphState) -> dict:
         return out
 
 
+@observe()
 async def _attribute_extraction_stage(state: GraphState) -> dict:
     """Stage Node 4: Structured concurrent extraction from acquired evidence.
 
@@ -543,13 +580,257 @@ async def _attribute_extraction_stage(state: GraphState) -> dict:
         if not new_items and existing_intel is not None:
             combined = existing_intel
         else:
+            # Calculate dynamic target attributes based on gaps if we have existing intel
+            target_attrs = None
+            if existing_intel is not None:
+                try:
+                    from app.modules.product_intelligence.feedback import _detect_gaps
+                    from app.modules.gap_detection.models import ExpectedAttribute
+                    from app.modules.attribute_extraction.taxonomy import get_expected_attributes_for_product, get_target_attributes
+                    
+                    expected_list = state.get("expected_attributes")
+                    if expected_list:
+                        expected = [ExpectedAttribute(**e) if isinstance(e, dict) else e for e in expected_list]
+                    else:
+                        expected = get_expected_attributes_for_product(ctx)
+                        
+                    gap_res = _detect_gaps(existing_intel, expected)
+                    gap_names = {g.attribute_name for g in gap_res.gaps}
+                    
+                    # Get full taxonomy and filter to only the gaps
+                    full_targets = get_target_attributes(ctx)
+                    target_attrs = [t for t in full_targets if t.name in gap_names]
+                    
+                    if target_attrs:
+                        logger.info(
+                            "🎯 [GAP DETECTION] Triggering dynamic gap-driven extraction! "
+                            "Focusing LLM specifically on %d missing attributes: %s", 
+                            len(target_attrs),
+                            [t.name for t in target_attrs]
+                        )
+                    else:
+                        logger.info("🎯 [GAP DETECTION] No gaps found, but proceeding to discover extra fields.")
+                        
+                except Exception as exc:
+                    logger.warning("Failed to calculate dynamic gap attributes, falling back to full taxonomy: %s", exc)
+                    target_attrs = None
+
             new_intel = await run_attribute_intelligence(
                 new_items,
                 product_context=ctx,
+                target_attributes=target_attrs,
                 model=model,
                 vector_store=vector_store,
                 embedding_service=embedding_service,
             )
+
+            # Step 2.5: Supplemental Image Validation
+            logger.info("🖼️ [Step 2.5] Initiating Image Vision Validation within Graph Node...")
+            if new_intel and new_intel.attributes:
+                try:
+                    import httpx
+                    import base64
+                    from app.services.llm import get_llm_service
+                    from app.core.config import get_settings
+                    
+                    settings = get_settings()
+                    llm = get_llm_service()
+                    
+                    prod_name = ctx.product_name or ctx.brand or "the product"
+                    
+                    valid_attrs = []
+                    non_image_attrs = []
+                    
+                    for attr in new_intel.attributes:
+                        if "image" not in attr.attribute_name.lower():
+                            non_image_attrs.append(attr)
+                            continue
+                            
+                        url = attr.value
+                        is_valid = True
+                        if url and isinstance(url, str) and url.startswith("http"):
+                            logger.info(f"🖼️ Validating image: {url}")
+                            try:
+                                async with httpx.AsyncClient(timeout=10.0) as client:
+                                    resp = await client.get(url)
+                                    if resp.status_code == 200:
+                                        img_b64 = base64.b64encode(resp.content).decode("utf-8")
+                                        msgs = [{
+                                            "role": "user",
+                                            "content": f"Does this image clearly show '{prod_name}' or its technical specifications, installation, or relevant product information? Reply ONLY with YES or NO.",
+                                            "images": [img_b64]
+                                        }]
+                                        vision_model = getattr(settings, "ollama_vision_model", "llava")
+                                        res = await llm.chat(msgs, model=vision_model, timeout=30)
+                                        if "no" in res.lower()[:10]:
+                                            is_valid = False
+                                            logger.info(f"🖼️ Image rejected by vision model: {url}")
+                            except Exception as e:
+                                logger.warning(f"🖼️ Image validation error for {url}: {e}")
+                        
+                        if is_valid:
+                            valid_attrs.append(attr)
+                            
+                    new_intel.attributes = non_image_attrs + valid_attrs
+                    if new_intel.normalized_attributes:
+                        new_intel.normalized_attributes = [a for a in new_intel.normalized_attributes if a in new_intel.attributes]
+                except Exception as e:
+                    logger.warning(f"🖼️ Failed to perform image validation: {e}")
+
+            # Step 2.6: YouTube Video Validation via Firecrawl
+            logger.info("📺 [Step 2.6] Initiating YouTube Video Search & Validation within Graph Node...")
+            try:
+                from app.services.web_acquisition.search_providers import get_search_provider
+                from app.services.web_acquisition.firecrawl_client import get_firecrawl_client
+                
+                search_provider = get_search_provider()
+                firecrawl_client = get_firecrawl_client()
+                
+                query_parts = []
+                if ctx.brand: query_parts.append(ctx.brand)
+                if ctx.product_name: query_parts.append(ctx.product_name)
+                elif ctx.category: query_parts.append(ctx.category)
+                if ctx.model_number: query_parts.append(ctx.model_number)
+                    
+                if not query_parts and new_intel and new_intel.entities:
+                    ents = new_intel.entities
+                    if getattr(ents, "brand", None): query_parts.append(ents.brand)
+                    if getattr(ents, "product_name", None): query_parts.append(ents.product_name)
+                    if getattr(ents, "mpn", None): query_parts.append(ents.mpn)
+                        
+                yt_query = " ".join(query_parts) + " youtube"
+                if yt_query.strip() != "youtube":
+                    logger.info("📺 Generated YouTube search query: '%s'", yt_query)
+                    yt_results = await search_provider.search(yt_query, max_results=3)
+                    
+                    yt_urls = [res.url for res in yt_results if "youtube.com" in res.url or "youtu.be" in res.url]
+                    
+                    if yt_urls and new_intel:
+                        if new_intel.attributes is None:
+                            new_intel.attributes = []
+                        if new_intel.normalized_attributes is None:
+                            new_intel.normalized_attributes = []
+                            
+                        prod_name = ctx.product_name or ctx.brand or "the product"
+                        from app.services.llm import get_llm_service
+                        llm = get_llm_service()
+                        
+                        from app.modules.attribute_extraction.models import ExtractedAttribute, ExtractionStatus
+                        
+                        valid_videos = []
+                        for url in set(yt_urls):
+                            logger.info("📺 Scraping YouTube URL via Firecrawl: %s", url)
+                            try:
+                                fc_result = await firecrawl_client.scrape(url, formats=["markdown"])
+                                markdown = fc_result.get("markdown", "")
+                                if not markdown:
+                                    continue
+                                    
+                                eval_text = markdown[:3000]
+                                msgs = [{
+                                    "role": "user",
+                                    "content": f"Does this YouTube page content indicate that the video demonstrates, reviews, or provides installation instructions for '{prod_name}'? Reply ONLY with YES or NO.\n\nContent:\n{eval_text}"
+                                }]
+                                res = await llm.chat(msgs, timeout=30)
+                                if "yes" in res.lower()[:10]:
+                                    valid_videos.append(url)
+                                    logger.info("📺 Video validated successfully: %s", url)
+                                else:
+                                    logger.info("📺 Video rejected by LLM validation: %s", url)
+                            except Exception as e:
+                                logger.warning("📺 Failed to scrape/validate YouTube URL %s: %e", url, e)
+                        
+                        for idx, url in enumerate(valid_videos):
+                            attr_name = "video_link" if idx == 0 else f"video_link_{idx}"
+                            new_attr = ExtractedAttribute(
+                                attribute_name=attr_name,
+                                value=url,
+                                normalized_value=url,
+                                unit=None,
+                                product_match_confidence=1.0,
+                                attribute_confidence=1.0,
+                                confidence=1.0,
+                                is_discovered=True,
+                                evidence_source_url=url,
+                                supporting_text=f"Validated via YouTube scrape: {yt_query}",
+                                status=ExtractionStatus.EXTRACTED
+                            )
+                            new_intel.attributes.append(new_attr)
+                            new_intel.normalized_attributes.append(new_attr)
+                        logger.info("📺 Successfully injected %d validated YouTube URLs.", len(valid_videos))
+                else:
+                    logger.warning("📺 Skipping YouTube search, query string empty.")
+            except Exception as e:
+                logger.warning(f"📺 Failed to perform YouTube search and validation: {e}")
+                
+            # Step 2.7: Document Mapping & Classification
+            try:
+                logger.info("📄 [Step 2.7] Initiating Document Classification & Mapping...")
+                docs_to_classify = []
+                for ev in state.get("evidence_items", []):
+                    for art in ev.get("artifacts", []):
+                        if art.get("url"):
+                            docs_to_classify.append({"url": art["url"], "title": art.get("title", "")})
+                
+                if docs_to_classify and new_intel:
+                    from app.services.llm import get_llm_service
+                    llm = get_llm_service()
+                    
+                    doc_types = [
+                        "SDS", "Warranty Information", "Catalog", "Specification Sheet", 
+                        "Instruction/Installation Manual", "Service Manual", "Owners/User Manual", 
+                        "Line Drawing", "MTR", "RoHS", "Full Engineering Drawing", "Energy Star Guide", 
+                        "Technical Bulletin", "Submittal", "Compatibility Chart", "Size Chart", "Product Label/Insert"
+                    ]
+                    
+                    prompt = (
+                        f"You are a technical document classifier. Given the following list of document URLs and their titles for a product, "
+                        f"map each document to one of the following exact document types if it matches:\n{', '.join(doc_types)}.\n\n"
+                        f"Documents to classify:\n"
+                        + "\n".join([f"- URL: {d['url']} (Title: {d['title']})" for d in docs_to_classify]) +
+                        "\n\nRespond ONLY with a valid JSON array of objects, where each object has 'url' and 'document_type'."
+                        "If a document does not fit any type, do not include it. Example:\n"
+                        '[{"url": "http...", "document_type": "Instruction/Installation Manual"}]'
+                    )
+                    
+                    msgs = [{"role": "user", "content": prompt}]
+                    res = await llm.chat(msgs, timeout=45)
+                    
+                    import json, re
+                    json_match = re.search(r'\[.*\]', res.strip(), re.DOTALL)
+                    if json_match:
+                        mapped_docs = json.loads(json_match.group(0))
+                        from app.modules.attribute_extraction.models import ExtractedAttribute, ExtractionStatus
+                        
+                        if new_intel.attributes is None:
+                            new_intel.attributes = []
+                        if new_intel.normalized_attributes is None:
+                            new_intel.normalized_attributes = []
+                            
+                        mapped_count = 0
+                        for md in mapped_docs:
+                            dtype = md.get("document_type")
+                            durl = md.get("url")
+                            if dtype and durl and dtype in doc_types:
+                                new_attr = ExtractedAttribute(
+                                    attribute_name=dtype,
+                                    value=durl,
+                                    normalized_value=durl,
+                                    unit=None,
+                                    product_match_confidence=1.0,
+                                    attribute_confidence=1.0,
+                                    confidence=1.0,
+                                    is_discovered=True,
+                                    evidence_source_url=durl,
+                                    supporting_text="Classified via LLM Document Mapping",
+                                    status=ExtractionStatus.EXTRACTED
+                                )
+                                new_intel.attributes.append(new_attr)
+                                new_intel.normalized_attributes.append(new_attr)
+                                mapped_count += 1
+                        logger.info("📄 Successfully mapped %d documents.", mapped_count)
+            except Exception as e:
+                logger.warning(f"📄 Failed to perform document classification: {e}")
             if existing_intel is None:
                 combined = new_intel
             else:
@@ -627,6 +908,7 @@ async def _attribute_extraction_stage(state: GraphState) -> dict:
         return out
 
 
+@observe()
 async def _gap_detection_stage(state: GraphState) -> dict:
     """Stage Node 5: Gap detection across taxonomy expected attributes."""
     from app.modules.product_intelligence.feedback import _detect_gaps, _filter_actionable_gaps
@@ -667,6 +949,7 @@ def _feedback_decision_router(state: GraphState) -> str:
     return "process"
 
 
+@observe()
 async def _targeted_feedback_discovery(state: GraphState) -> dict:
     """Stage Node 6 (Feedback): Targeted query for remaining P0/P1 gaps."""
     from app.modules.source_discovery.models import ProductContext

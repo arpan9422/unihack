@@ -87,9 +87,16 @@ class ProductContext(BaseModel):
             data.get("model_number")
             or data.get("part_number")
             or data.get("Part_Number")
+            or data.get("PART_NUMBER")
             or data.get("mfg_part_num")
             or data.get("Mfg_Part_Num")
             or data.get("MFG_PART_NUM")
+            or data.get("mpn")
+            or data.get("MPN")
+            or data.get("manufacturer_part_number")
+            or data.get("MANUFACTURER_PART_NUMBER")
+            or data.get("alternate_part_number")
+            or data.get("ALTERNATE_PART_NUMBER")
         )
         desc = (
             data.get("description")
@@ -98,6 +105,12 @@ class ProductContext(BaseModel):
             or data.get("part_desc")
             or data.get("Part_Desc")
             or data.get("PART_DESC")
+            or data.get("short_description")
+            or data.get("SHORT_DESC")
+            or data.get("long_description")
+            or data.get("LONG_DESC1")
+            or data.get("MOBILE_DESC")
+            or data.get("INVOICE_DESC")
         )
         manuf = (
             data.get("manufacturer")
@@ -217,3 +230,12 @@ class SourceDiscoveryResult(BaseModel):
     total_found: int = Field(0, description="Total sources found")
     total_relevant: int = Field(0, description="Sources passing relevance threshold")
     metadata: Dict[str, Any] = Field(default_factory=dict, description="Discovery metadata")
+
+
+class RelevanceFilterResult(BaseModel):
+    """Structured response from the LLM when filtering search results for product relevance."""
+    
+    relevant_urls: List[str] = Field(
+        ...,
+        description="A list of URLs from the provided candidates that are highly relevant to the requested product context. Exclude generic shopping pages or products with a mismatched model number.",
+    )

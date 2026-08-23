@@ -1106,15 +1106,26 @@ def _build_summary_from_state(
 
 async def _upsert_product(session: AsyncSession, row: ProductRow) -> None:
     """Upsert a product row (insert or update current_job_id)."""
+    effective_project_id = row.project_id
+
     if row.project_id:
         slug = f"proj-{str(row.project_id)[:8]}"
-        await session.execute(text("""
+        # Upsert the project and always return the winning row's ID.
+        # Using (organization_id, slug) as the conflict target ensures we get back
+        # the pre-existing project row if it was created by a previous run with a
+        # different project UUID — avoiding the ForeignKeyViolation on products.
+        result = await session.execute(text("""
+            WITH org AS (SELECT id AS org_id FROM organizations LIMIT 1)
             INSERT INTO projects (id, organization_id, name, slug, created_at, updated_at)
-            SELECT :project_id, id, 'Default Project', :slug, NOW(), NOW()
-            FROM organizations
-            LIMIT 1
-            ON CONFLICT (id) DO NOTHING
+            SELECT :project_id, org.org_id, 'Default Project', :slug, NOW(), NOW()
+            FROM org
+            ON CONFLICT (organization_id, slug)
+                DO UPDATE SET updated_at = NOW()
+            RETURNING id
         """), {"project_id": row.project_id, "slug": slug})
+        returned = result.fetchone()
+        if returned:
+            effective_project_id = returned[0]
 
     sql = text("""
         INSERT INTO products (id, project_id, product_name, brand, manufacturer,
@@ -1130,7 +1141,7 @@ async def _upsert_product(session: AsyncSession, row: ProductRow) -> None:
     """)
     await session.execute(sql, {
         "id": row.id,
-        "project_id": row.project_id,
+        "project_id": effective_project_id,
         "product_name": row.product_name,
         "brand": row.brand,
         "manufacturer": row.manufacturer,
@@ -1146,15 +1157,22 @@ async def _upsert_product(session: AsyncSession, row: ProductRow) -> None:
 
 async def _upsert_job(session: AsyncSession, row: JobRow) -> None:
     """Upsert a job row."""
+    effective_project_id = row.project_id
+
     if row.project_id:
         slug = f"proj-{str(row.project_id)[:8]}"
-        await session.execute(text("""
+        result = await session.execute(text("""
+            WITH org AS (SELECT id AS org_id FROM organizations LIMIT 1)
             INSERT INTO projects (id, organization_id, name, slug, created_at, updated_at)
-            SELECT :project_id, id, 'Default Project', :slug, NOW(), NOW()
-            FROM organizations
-            LIMIT 1
-            ON CONFLICT (id) DO NOTHING
+            SELECT :project_id, org.org_id, 'Default Project', :slug, NOW(), NOW()
+            FROM org
+            ON CONFLICT (organization_id, slug)
+                DO UPDATE SET updated_at = NOW()
+            RETURNING id
         """), {"project_id": row.project_id, "slug": slug})
+        returned = result.fetchone()
+        if returned:
+            effective_project_id = returned[0]
 
     result_summary_json = json.dumps(row.result_summary) if row.result_summary else None
     input_snapshot_json = json.dumps(row.input_snapshot) if row.input_snapshot else None
@@ -1176,7 +1194,7 @@ async def _upsert_job(session: AsyncSession, row: JobRow) -> None:
     """)
     await session.execute(sql, {
         "id": row.id,
-        "project_id": row.project_id,
+        "project_id": effective_project_id,
         "product_id": row.product_id,
         "job_type": row.job_type.value,
         "status": row.status.value,
@@ -1349,6 +1367,23 @@ async def _insert_candidate(session: AsyncSession, row: ConflictCandidateRow) ->
 
 async def _insert_report(session: AsyncSession, row: ReportRow) -> None:
     """Insert a report row."""
+    effective_project_id = row.project_id
+
+    if row.project_id:
+        slug = f"proj-{str(row.project_id)[:8]}"
+        result = await session.execute(text("""
+            WITH org AS (SELECT id AS org_id FROM organizations LIMIT 1)
+            INSERT INTO projects (id, organization_id, name, slug, created_at, updated_at)
+            SELECT :project_id, org.org_id, 'Default Project', :slug, NOW(), NOW()
+            FROM org
+            ON CONFLICT (organization_id, slug)
+                DO UPDATE SET updated_at = NOW()
+            RETURNING id
+        """), {"project_id": row.project_id, "slug": slug})
+        returned = result.fetchone()
+        if returned:
+            effective_project_id = returned[0]
+
     sql = text("""
         INSERT INTO reports (id, product_id, project_id, job_id,
             report_type, report_format, status, storage_path, file_size,
@@ -1360,7 +1395,7 @@ async def _insert_report(session: AsyncSession, row: ReportRow) -> None:
     await session.execute(sql, {
         "id": row.id,
         "product_id": row.product_id,
-        "project_id": row.project_id,
+        "project_id": effective_project_id,
         "job_id": row.job_id,
         "report_type": row.report_type.value,
         "report_format": row.report_format.value,

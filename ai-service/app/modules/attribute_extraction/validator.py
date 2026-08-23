@@ -173,6 +173,24 @@ def validate_attribute(
     if attribute.status == ExtractionStatus.FAILED:
         errors.append("extraction status is FAILED")
 
+    # 10. Semantic Confidence Threshold
+    # If the LLM assigned a low attribute_confidence, it means the value
+    # does not conceptually belong to the product category (e.g. Voltage for a wooden board)
+    attr_conf = getattr(attribute, "attribute_confidence", 1.0)
+    if attr_conf < 0.6:
+        errors.append(f"semantic attribute_confidence ({attr_conf}) is below threshold of 0.6")
+        
+    # 11. Product Match Confidence Threshold
+    # If the LLM assigned a low product_match_confidence, it means the source text
+    # is likely describing a completely different product on the page (e.g. related items)
+    prod_match_conf = getattr(attribute, "product_match_confidence", 1.0)
+    if prod_match_conf < 0.6:
+        errors.append(f"semantic product_match_confidence ({prod_match_conf}) is below threshold of 0.6")
+
+    # 12. Overall Extraction Confidence Threshold
+    if attribute.confidence < 0.6:
+        errors.append(f"overall extraction confidence ({attribute.confidence}) is below threshold of 0.6")
+
     # Determine overall status
     if errors:
         is_valid = False

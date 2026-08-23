@@ -59,6 +59,7 @@ async def fetch_evidence_batch(
     only_main_content: bool = True,
     timeout: Optional[int] = None,
     storage_service: Optional[StorageService] = None,
+    job_id: Optional[str] = None,
 ) -> EvidenceAcquisitionResult:
     """Acquire evidence from multiple sources with bounded concurrency.
 
@@ -94,10 +95,14 @@ async def fetch_evidence_batch(
     total = len(sources)
 
     logger.info(
-        "Starting batch evidence acquisition: %d sources, max_concurrency=%d",
+        "========== BATCH EVIDENCE ACQUISITION ==========\n"
+        "  Total sources: %d | Max concurrency: %d | Timeout per source: %ds",
         total,
         bounded_concurrency,
+        timeout or 300,
     )
+    for idx, src in enumerate(sources):
+        logger.info("  [%d/%d] %s (type=%s, rank=%d)", idx + 1, total, src.normalized_url, src.source_type, src.selection_rank)
 
     # Track results by index to preserve input order
     results: List[Optional[EvidenceItem]] = [None] * total
@@ -112,9 +117,15 @@ async def fetch_evidence_batch(
         past the configured timeout.
         """
         nonlocal successful, failed
+        import time as _time
         async with semaphore:
+            _t0 = _time.monotonic()
+            logger.info(
+                "[EvidenceFetch] ▶ Starting [%d/%d]: %s",
+                index + 1, total, source.normalized_url,
+            )
             try:
-                effective_timeout = timeout or 8
+                effective_timeout = timeout or 300
                 item = await asyncio.wait_for(
                     fetch_evidence(
                         source,
@@ -122,15 +133,23 @@ async def fetch_evidence_batch(
                         only_main_content=only_main_content,
                         timeout=effective_timeout,
                         storage_service=storage_service,
+                        job_id=job_id,
                     ),
                     timeout=effective_timeout + 2,
                 )
                 results[index] = item
                 successful += 1
+                elapsed = _time.monotonic() - _t0
+                logger.info(
+                    "[EvidenceFetch] ✅ Success [%d/%d]: %s (%.1fs, md_len=%d)",
+                    index + 1, total, source.normalized_url, elapsed,
+                    len(item.markdown or "") if item.markdown else 0,
+                )
             except asyncio.TimeoutError:
+                elapsed = _time.monotonic() - _t0
                 logger.warning(
-                    "Evidence acquisition timed out for %s",
-                    source.normalized_url,
+                    "[EvidenceFetch] ⏱️ TIMEOUT [%d/%d]: %s after %.1fs",
+                    index + 1, total, source.normalized_url, elapsed,
                 )
                 results[index] = EvidenceItem(
                     source_url=source.normalized_url,

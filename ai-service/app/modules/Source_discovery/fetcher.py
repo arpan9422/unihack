@@ -80,6 +80,7 @@ class FetchedSource:
     success: bool = True
     error: Optional[str] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
+    artifacts: list = field(default_factory=list)  # List of {url, title} dicts from scraper
 
 
 def _convert_scrape_result(
@@ -116,6 +117,7 @@ def _convert_scrape_result(
         success=scrape_result.success,
         error=scrape_result.error,
         metadata=extra_metadata,
+        artifacts=getattr(scrape_result, "artifacts", []),
     )
 
 

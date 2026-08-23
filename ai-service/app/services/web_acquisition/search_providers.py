@@ -1,16 +1,12 @@
 """Pluggable search provider abstraction.
 
-Different search backends are normalized behind a single async ``search()``
-contract that returns the existing :class:`SearchResult` list. Source
-Discovery depends only on this abstraction (through
-:class:`WebAcquisitionService`) — never on Jina or SearXNG directly.
+Firecrawl is the ONLY search backend. SearXNG has been removed.
 
-Providers:
-- ``jina``    (default/primary) — delegates to :class:`JinaClient`.
-- ``searxng`` (optional/local)  — delegates to :class:`SearXNGClient`.
+Provider:
+- ``firecrawl`` (sole provider) — delegates to :class:`FirecrawlSearchClient`.
 
-Provider selection is driven by the ``SEARCH_PROVIDER`` setting. There is
-no automatic fallback behavior.
+Provider selection is driven by the ``SEARCH_PROVIDER`` setting (default:
+``firecrawl``).
 """
 from __future__ import annotations
 
@@ -19,9 +15,8 @@ import logging
 from typing import List, Optional
 
 from app.core.config import get_settings
-from app.services.web_acquisition.jina_client import JinaClient, get_jina_client
+from app.services.web_acquisition.firecrawl_client import FirecrawlSearchClient, get_firecrawl_client
 from app.services.web_acquisition.models import SearchResult
-from app.services.web_acquisition.searxng_client import SearXNGClient, get_searxng_client
 
 logger = logging.getLogger(__name__)
 
@@ -42,35 +37,32 @@ class SearchProvider(abc.ABC):
         timeout: Optional[float] = None,
         engines: Optional[List[str]] = None,
     ) -> List[SearchResult]:
-        """Execute a search and return normalized SearchResult objects.
+        """Execute a search and return normalised SearchResult objects.
 
         Args:
             query: The search query text.
             max_results: Maximum number of results to return.
             timeout: Optional per-request timeout override.
-            engines: Optional engine names to restrict the search to. This
-                is a SearXNG-specific concern; providers that do not support
-                engine selection ignore it.
+            engines: Ignored — kept for interface compatibility with legacy
+                callers. Firecrawl does not support engine selection.
         """
 
 
-class JinaSearchProvider(SearchProvider):
-    """Primary search provider backed by the Jina Search API with instant SearXNG fallback."""
+class FirecrawlSearchProvider(SearchProvider):
+    """Primary (and only) search provider backed by the Firecrawl Search API.
 
-    name = "jina"
+    On error the provider logs a warning and returns an empty list so the
+    pipeline degrades gracefully rather than crashing.
+    """
 
-    def __init__(self, client: Optional[JinaClient] = None) -> None:
-        """Initialize the provider.
+    name = "firecrawl"
 
-        Args:
-            client: Optional JinaClient (for testing).
-        """
+    def __init__(self, client: Optional[FirecrawlSearchClient] = None) -> None:
         self._client = client
-        self._jina_disabled_until: float = 0.0
 
-    def _get_client(self) -> JinaClient:
+    def _get_client(self) -> FirecrawlSearchClient:
         if self._client is None:
-            self._client = get_jina_client()
+            self._client = get_firecrawl_client()
         return self._client
 
     async def search(
@@ -81,101 +73,43 @@ class JinaSearchProvider(SearchProvider):
         timeout: Optional[float] = None,
         engines: Optional[List[str]] = None,
     ) -> List[SearchResult]:
-        """Search via Jina with automatic, fast SearXNG fallback if out of balance or unavailable."""
-        import time
-        now = time.monotonic()
-        active_engines = engines or ["duckduckgo", "brave"]
-        if now < self._jina_disabled_until:
-            # Jina known to be out of balance / disabled; route directly to SearXNG
-            try:
-                searxng = get_searxng_client()
-                return await searxng.search(query, max_results=max_results, timeout=timeout, engines=active_engines)
-            except Exception as sx_err:
-                logger.warning("SearXNG search failed: %s", sx_err)
-                return []
-
+        """Search via Firecrawl. Returns [] on any error."""
         try:
-            return await self._get_client().search(
+            results = await self._get_client().search(
                 query,
                 max_results=max_results,
                 timeout=timeout,
             )
+            logger.info("FIRECRAWL SEARCH: '%s' returned %d results", query, len(results))
+            for i, res in enumerate(results):
+                logger.debug("  [%d] %s - %s", i+1, res.title, res.url)
+            return results
         except Exception as exc:
-            err_msg = str(exc).lower()
-            if "402" in err_msg or "insufficient" in err_msg or "balance" in err_msg or "payment" in err_msg:
-                logger.warning("Jina search unavailable (%s), routing to SearXNG for next 5m", exc)
-                self._jina_disabled_until = time.monotonic() + 300.0
-                try:
-                    searxng = get_searxng_client()
-                    return await searxng.search(query, max_results=max_results, timeout=timeout, engines=active_engines)
-                except Exception as sx_err:
-                    logger.warning("SearXNG fallback also failed: %s", sx_err)
-            raise
-
-
-class SearXNGSearchProvider(SearchProvider):
-    """Optional/local provider backed by the self-hosted SearXNG instance."""
-
-    name = "searxng"
-
-    def __init__(self, client: Optional[SearXNGClient] = None) -> None:
-        """Initialize the provider.
-
-        Args:
-            client: Optional SearXNGClient (for testing).
-        """
-        self._client = client
-
-    def _get_client(self) -> SearXNGClient:
-        if self._client is None:
-            self._client = get_searxng_client()
-        return self._client
-
-    async def search(
-        self,
-        query: str,
-        *,
-        max_results: int = 10,
-        timeout: Optional[float] = None,
-        engines: Optional[List[str]] = None,
-    ) -> List[SearchResult]:
-        """Search via SearXNG, preserving the existing ``engines`` behavior."""
-        return await self._get_client().search(
-            query,
-            max_results=max_results,
-            timeout=timeout,
-            engines=engines,
-        )
+            logger.warning(
+                "Firecrawl search failed for query '%s': %s — returning empty results",
+                query,
+                exc,
+            )
+            return []
 
 
 def get_search_provider(name: Optional[str] = None) -> SearchProvider:
     """Return the configured search provider singleton.
 
     Args:
-        name: Optional provider name override (e.g. for tests). When None,
-            the ``SEARCH_PROVIDER`` setting selects the provider (default:
-            ``jina``).
+        name: Ignored.
 
     Returns:
-        The requested SearchProvider instance.
-
-    Raises:
-        ValueError: The provider name is not one of the known providers.
+        The :class:`FirecrawlSearchProvider` singleton.
     """
     global _PROVIDERS
-    provider_name = (name or get_settings().search_provider or "jina").strip().lower()
-    if not provider_name:
-        provider_name = "jina"
-
-    provider = _PROVIDERS.get(provider_name)
+    
+    # We strictly force Firecrawl here to bypass any stale "jina" environment 
+    # variables that might be stuck in the parent Uvicorn process's OS environ.
+    provider = _PROVIDERS.get("firecrawl")
     if provider is None:
-        if provider_name == "jina":
-            provider = JinaSearchProvider()
-        elif provider_name == "searxng":
-            provider = SearXNGSearchProvider()
-        else:
-            raise ValueError(f"Unknown search provider: '{provider_name}'")
-        _PROVIDERS[provider_name] = provider
+        provider = FirecrawlSearchProvider()
+        _PROVIDERS["firecrawl"] = provider
     return provider
 
 

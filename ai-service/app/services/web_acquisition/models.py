@@ -107,6 +107,7 @@ class ScrapeResult(BaseModel):
     metadata: Optional[ScrapeMetadata] = Field(None, description="Page metadata")
     success: bool = Field(True, description="Extraction success flag")
     error: Optional[str] = Field(None, description="Error message")
+    artifacts: List[Dict[str, Any]] = Field(default_factory=list, description="Extracted artifact URLs and metadata")
     discovered_links: List[DiscoveredLink] = Field(
         default_factory=list, description="Links discovered on the page"
     )

@@ -22,6 +22,9 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Union
 from uuid import uuid4
+import logging
+
+logger = logging.getLogger(__name__)
 
 from pydantic import BaseModel, Field
 
@@ -33,6 +36,7 @@ from app.modules.attribute_extraction.models import (
     EnrichedAttribute,
     ExtractedAttribute,
     ExtractionStatus,
+    EntityRelationships,
 )
 from app.modules.attribute_extraction.pipeline import (
     AttributeIntelligenceResult,
@@ -120,6 +124,10 @@ class ProductIntelligenceReport(BaseModel):
     initial_intelligence: AttributeIntelligenceResult = Field(
         ...,
         description="Intelligence from the initial PI run (before feedback)",
+    )
+    entities: Optional[EntityRelationships] = Field(
+        None,
+        description="Core entity relationships extracted to anchor the product",
     )
 
     # --- Final intelligence ---
@@ -333,6 +341,7 @@ class ProductIntelligenceReport(BaseModel):
             attr_name: str,
             evidence_url: Optional[str] = None,
             supporting_text: Optional[str] = None,
+            unit: Optional[str] = None,
         ) -> CanonicalAttributeField:
             val_res = val_map.get(attr_name)
             has_conflict = attr_name in conflict_by_field
@@ -363,6 +372,7 @@ class ProductIntelligenceReport(BaseModel):
             return CanonicalAttributeField(
                 value=val,
                 normalized_value=norm_val or val,
+                unit=unit,
                 confidence=conf,
                 status=status,
                 sources=sources,
@@ -370,6 +380,8 @@ class ProductIntelligenceReport(BaseModel):
                 reason=supporting_text,
             )
 
+        logger.info("📋 [Reporting] Constructing Canonical Product Report...")
+        logger.info("📋 [Reporting] Mapping %d final extracted attributes to Canonical payload.", len(self.final_attributes))
         attr_dict: Dict[str, CanonicalAttributeField] = {}
         for a in self.final_attributes:
             attr_dict[a.attribute_name] = _make_field(
@@ -379,32 +391,53 @@ class ProductIntelligenceReport(BaseModel):
                 attr_name=a.attribute_name,
                 evidence_url=a.evidence_source_url,
                 supporting_text=a.supporting_text,
+                unit=getattr(a, "unit", None),
             )
 
         # Product core identity fields
         ctx = self.product_context
-        mpn_val = ctx.model_number or getattr(attr_dict.get("model_number") or attr_dict.get("mpn"), "value", None)
-        brand_val = ctx.brand or getattr(attr_dict.get("brand"), "value", None)
-        manuf_val = ctx.manufacturer or getattr(attr_dict.get("manufacturer"), "value", None)
-        title_val = ctx.product_name or getattr(attr_dict.get("title") or attr_dict.get("product_name"), "value", None)
-        desc_val = ctx.description or getattr(attr_dict.get("description") or attr_dict.get("short_description"), "value", None)
+        
+        # Grab entities if available
+        ent = self.entities
+        ent_mpn = getattr(ent, "mpn", None) or getattr(ent, "model", None) if ent else None
+        ent_brand = getattr(ent, "brand", None) if ent else None
+        ent_manuf = getattr(ent, "manufacturer", None) if ent else None
+        ent_title = getattr(ent, "product_name", None) if ent else None
+        
+        mpn_val = ctx.model_number or ent_mpn or getattr(attr_dict.get("model_number") or attr_dict.get("mpn") or attr_dict.get("part_number"), "value", None)
+        brand_val = ctx.brand or ent_brand or getattr(attr_dict.get("brand") or attr_dict.get("brand_name"), "value", None)
+        manuf_val = ctx.manufacturer or ent_manuf or getattr(attr_dict.get("manufacturer") or attr_dict.get("manufacturer_name"), "value", None)
+        title_val = ctx.product_name or ent_title or getattr(attr_dict.get("title") or attr_dict.get("product_name"), "value", None)
+        short_desc_val = getattr(attr_dict.get("short_desc") or attr_dict.get("short_description") or attr_dict.get("description"), "value", None)
+        long_desc_val = getattr(attr_dict.get("long_desc") or attr_dict.get("long_description"), "value", None)
+        desc_val = ctx.description or short_desc_val
+
+        # Category Hierarchy resolution
+        cat_attr = attr_dict.get("category")
+        cat_val = getattr(cat_attr, "value", None) if cat_attr else None
+        
+        dept_val = ctx.category or cat_val
+        class_val = cat_val if ctx.category and cat_val and str(ctx.category).lower() != str(cat_val).lower() else None
 
         product_fields = CanonicalProductFields(
             mpn=_make_field(mpn_val, mpn_val, 0.95 if mpn_val else 0.0, "mpn"),
             brand=_make_field(brand_val, brand_val, 0.95 if brand_val else 0.0, "brand"),
             manufacturer=_make_field(manuf_val, manuf_val, 0.90 if manuf_val else 0.0, "manufacturer"),
             title=_make_field(title_val, title_val, 0.95 if title_val else 0.0, "title"),
-            short_description=_make_field(desc_val, desc_val, 0.85 if desc_val else 0.0, "short_description"),
-            long_description=_make_field(None, None, 0.0, "long_description"),
+            short_description=_make_field(short_desc_val, short_desc_val, 0.85 if short_desc_val else 0.0, "short_description"),
+            long_description=_make_field(long_desc_val, long_desc_val, 0.85 if long_desc_val else 0.0, "long_description"),
             category=CanonicalCategoryHierarchy(
-                department=_make_field(ctx.category, ctx.category, 0.90 if ctx.category else 0.0, "department") if ctx.category else None,
-                class_=None,
+                department=_make_field(dept_val, dept_val, 0.90 if dept_val else 0.0, "department") if dept_val else None,
+                class_=_make_field(class_val, class_val, 0.85 if class_val else 0.0, "class") if class_val else None,
                 sub_class=None,
             ),
             attributes=attr_dict,
         )
 
+        logger.info("📋 [Reporting] Mapped core fields: Brand='%s', Name='%s', MPN='%s'", brand_val, title_val, mpn_val)
+
         # 5. Quality Metrics Calculation
+        logger.info("📊 [Reporting] Calculating Quality Metrics (Completeness, Verification, Conflict Rate, Doc Coverage)...")
         total_core = 5
         populated_core = sum(1 for v in [mpn_val, brand_val, manuf_val, title_val, desc_val] if v)
         total_attrs_denom = max(self.total_attributes, 1)
@@ -413,7 +446,11 @@ class ProductIntelligenceReport(BaseModel):
         completeness = min(1.0, max(0.0, completeness))
 
         verification = round(self.valid_attributes / total_attrs_denom, 2) if self.total_attributes > 0 else 1.0
+        verification = min(1.0, max(0.0, verification))
+        
         conflict_rate = round((total_attrs_denom - self.conflict_count) / total_attrs_denom, 2) if self.total_attributes > 0 else 1.0
+        conflict_rate = min(1.0, max(0.0, conflict_rate))
+        
         doc_coverage = round(min(1.0, self.evidence_source_count / total_attrs_denom), 2) if self.total_attributes > 0 else (1.0 if self.evidence_source_count > 0 else 0.0)
 
         overall_health = round(completeness * 0.35 + verification * 0.35 + conflict_rate * 0.15 + doc_coverage * 0.15, 2)
@@ -424,6 +461,7 @@ class ProductIntelligenceReport(BaseModel):
             or self.invalid_attributes > 0
             or overall_health < 0.70
         )
+        logger.info("📊 [Reporting] Health metrics: Completeness=%.2f, ConflictRate=%.2f, OverallHealth=%.2f (Needs Review: %s)", completeness, conflict_rate, overall_health, needs_review)
 
         quality_metrics = CanonicalQualityMetrics(
             completeness=completeness,
@@ -829,6 +867,7 @@ def build_product_intelligence_report(
         status=status,
         total_feedback_rounds=total_rounds,
         initial_intelligence=initial_intel,
+        entities=getattr(final_intel, "entities", None),
         final_intelligence=final_intel,
         final_attributes=final_attributes,
         final_enriched_attributes=final_enriched,

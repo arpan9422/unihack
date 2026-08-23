@@ -90,6 +90,10 @@ class CanonicalAttributeField(BaseModel):
         None,
         description="Normalized form of the value",
     )
+    unit: Optional[str] = Field(
+        None,
+        description="Unit of measurement",
+    )
     confidence: float = Field(
         0.0,
         ge=0.0,

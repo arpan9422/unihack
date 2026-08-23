@@ -38,6 +38,19 @@ class AttributeExtractionStatus(str, Enum):
 
 
 # ---------------------------------------------------------------------------
+# Extracted Entity Relationships
+# ---------------------------------------------------------------------------
+
+class EntityRelationships(BaseModel):
+    """Explicit entity relationships extracted from the source to anchor the product."""
+    
+    product_name: Optional[str] = Field(None, description="Extracted product name")
+    brand: Optional[str] = Field(None, description="Extracted brand")
+    manufacturer: Optional[str] = Field(None, description="Extracted manufacturer")
+    mpn: Optional[str] = Field(None, description="Extracted Manufacturer Part Number")
+    model: Optional[str] = Field(None, description="Extracted Model")
+
+# ---------------------------------------------------------------------------
 # Extracted attribute
 # ---------------------------------------------------------------------------
 
@@ -66,11 +79,27 @@ class ExtractedAttribute(BaseModel):
         None,
         description="Unit of measurement (e.g. 'kg', 'mm', 'V')",
     )
+    product_match_confidence: float = Field(
+        1.0,
+        ge=0.0,
+        le=1.0,
+        description="Confidence (0.0 to 1.0) that the local surrounding text where this value was found is actively describing the requested product, rather than an accessory, a related item, or a generic site footer.",
+    )
+    attribute_confidence: float = Field(
+        1.0,
+        ge=0.0,
+        le=1.0,
+        description="Confidence (0.0 to 1.0) that this value represents the attribute and semantically belongs to this product category.",
+    )
     confidence: float = Field(
         ...,
         ge=0.0,
         le=1.0,
-        description="Confidence score between 0.0 and 1.0",
+        description="Overall confidence score (usually min(product_match_confidence, attribute_confidence))",
+    )
+    is_discovered: bool = Field(
+        False,
+        description="True if this attribute was dynamically discovered from the text rather than being in the expected profile.",
     )
     status: ExtractionStatus = Field(
         ExtractionStatus.EXTRACTED,
@@ -108,12 +137,16 @@ class ExtractedAttribute(BaseModel):
 class AttributeExtractionResult(BaseModel):
     """Result contract for the Attribute Extraction pipeline stage.
 
-    Contains extracted attributes and aggregate counts.
+    Contains extracted attributes, entity relationships, and aggregate counts.
     """
 
     status: AttributeExtractionStatus = Field(
         AttributeExtractionStatus.PENDING,
         description="Extraction stage status",
+    )
+    entities: Optional[EntityRelationships] = Field(
+        None,
+        description="Extracted entity relationships to anchor the product",
     )
     attributes: List[ExtractedAttribute] = Field(
         default_factory=list,

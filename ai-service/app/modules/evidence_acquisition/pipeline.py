@@ -76,6 +76,7 @@ async def acquire_and_analyze_evidence(
     storage_service=None,
     embedding_service=None,
     vector_store=None,
+    job_id: Optional[str] = None,
 ) -> EvidenceAttributePipelineResult:
     """Acquire evidence and analyze attributes.
 
@@ -89,6 +90,7 @@ async def acquire_and_analyze_evidence(
         storage_service: Optional StorageService for evidence persistence.
         embedding_service: Optional EmbeddingService for RAG embedding.
         vector_store: Optional VectorStore for RAG similarity search.
+        job_id: Optional job identifier.
 
     Returns:
         EvidenceAttributePipelineResult with both stage outputs.
@@ -121,6 +123,8 @@ async def acquire_and_analyze_evidence(
         fetch_kwargs = {}
         if storage_service is not None:
             fetch_kwargs["storage_service"] = storage_service
+        if job_id is not None:
+            fetch_kwargs["job_id"] = job_id
 
         import inspect
         try:
@@ -128,15 +132,50 @@ async def acquire_and_analyze_evidence(
             accepts_kwargs = any(
                 p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
             )
-            if not accepts_kwargs and "storage_service" not in sig.parameters:
-                fetch_kwargs.pop("storage_service", None)
+            if not accepts_kwargs:
+                if "storage_service" not in sig.parameters:
+                    fetch_kwargs.pop("storage_service", None)
+                if "job_id" not in sig.parameters:
+                    fetch_kwargs.pop("job_id", None)
         except Exception:
             pass
-
+            
+        logger.info("🌐 [Evidence] Calling fetch_evidence_batch for %d sources...", len(selected_sources))
         evidence_result = await fetch_evidence_batch(
             selected_sources,
             **fetch_kwargs,
         )
+        logger.info("🌐 [Evidence] Completed fetch. Found %d total sources, %d successful, %d failed.", evidence_result.total_sources, evidence_result.successful_sources, evidence_result.failed_sources)
+        
+        # Stage 1.5: Parse downloaded artifacts using OCR
+        from app.modules.document_parsing.service import parse_document
+        for item in evidence_result.evidence_items:
+            for art in getattr(item, "artifacts", []):
+                if getattr(art, "storage_key", None) and storage_service:
+                    try:
+                        logger.info(f"Parsing downloaded artifact: {art.url}")
+                        get_result = await storage_service.get(art.storage_key) if hasattr(storage_service.get, '__await__') else storage_service.get(art.storage_key)
+                        
+                        if get_result and get_result.success:
+                            logger.info(f"📄 [OCR] Successfully downloaded artifact. Sending to Docling/PaddleOCR...")
+                            parsed = await parse_document(
+                                content=get_result.data,
+                                content_type=art.content_type,
+                                source_url=art.url
+                            )
+                            art.parsed_text = parsed.full_text
+                            
+                            # Inject parsed text into item's markdown
+                            if art.parsed_text:
+                                item.markdown = (item.markdown or "") + f"""
+
+--- ARTIFACT DOCUMENT: {art.title} ---
+
+{art.parsed_text}"""
+                                logger.info(f"Successfully OCR parsed and injected {len(art.parsed_text)} chars from {art.url}")
+                    except Exception as e:
+                        logger.warning(f"Failed to parse artifact {art.url}: {e}")
+                        
     except Exception as e:
         return EvidenceAttributePipelineResult(
             status=EvidenceAttributePipelineStatus.FAILED,
@@ -174,10 +213,12 @@ async def acquire_and_analyze_evidence(
         except Exception:
             pass
 
+        logger.info("🧠 [Extraction] Handing off evidence to LLM run_attribute_intelligence...")
         intelligence_result_obj = await run_attribute_intelligence(
             evidence_result.evidence_items,
             **intel_kwargs,
         )
+        logger.info("✅ [Extraction] LLM extraction complete. Status: %s", intelligence_result_obj.status)
         intelligence_result = intelligence_result_obj.model_dump()
         intelligence_status = intelligence_result_obj.status
     except Exception as e:

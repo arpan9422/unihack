@@ -102,7 +102,8 @@ def _fetched_to_evidence(
     else:
         status = EvidenceItemStatus.FAILED
 
-    return EvidenceItem(
+    from app.modules.evidence_acquisition.models import EvidenceArtifact
+    evidence = EvidenceItem(
         # Source identification
         source_url=fetched.url,
         source_type=source.source_type,
@@ -131,6 +132,44 @@ def _fetched_to_evidence(
         },
     )
 
+    # Map discovered PDF artifacts from the scraper
+    for art in getattr(fetched, "artifacts", []):
+        url = art.get("url")
+        if not url:
+            continue
+        content_type = "application/pdf" if url.lower().split("?")[0].endswith(".pdf") else "application/octet-stream"
+        evidence.artifacts.append(
+            EvidenceArtifact(
+                url=url,
+                title=art.get("title"),
+                content_type=content_type,
+            )
+        )
+        
+    # Extract PDF links directly from markdown
+    if fetched.markdown:
+        import re
+        seen_urls = {a.url for a in evidence.artifacts if a.url}
+        
+        # Match standard markdown links containing .pdf
+        md_links = re.findall(r'\[([^\]]+)\]\((https?://[^\s)"]+\.pdf[^\s)"]*)\)', fetched.markdown, re.IGNORECASE)
+        for title, url in md_links:
+            if url not in seen_urls:
+                evidence.artifacts.append(
+                    EvidenceArtifact(url=url, title=title.strip(), content_type="application/pdf")
+                )
+                seen_urls.add(url)
+                
+        # Match plain URLs containing .pdf
+        plain_links = re.findall(r'(?<!\()(https?://[^\s)"]+\.pdf[^\s)"]*)', fetched.markdown, re.IGNORECASE)
+        for url in plain_links:
+            if url not in seen_urls:
+                evidence.artifacts.append(
+                    EvidenceArtifact(url=url, title="PDF Document", content_type="application/pdf")
+                )
+                seen_urls.add(url)
+
+    return evidence
 
 async def fetch_evidence(
     source: SelectedSource,
@@ -139,6 +178,7 @@ async def fetch_evidence(
     only_main_content: bool = True,
     timeout: Optional[int] = None,
     storage_service: Optional[StorageService] = None,
+    job_id: Optional[str] = None,
 ) -> EvidenceItem:
     """Fetch evidence from a single selected source.
 
@@ -189,9 +229,11 @@ async def fetch_evidence(
         and evidence.markdown
     ):
         try:
+            md = evidence.markdown
+            md_bytes = md if isinstance(md, bytes) else md.encode("utf-8")
             put_result = await storage_service.put(
                 evidence.source_url,
-                evidence.markdown.encode("utf-8"),
+                md_bytes,
                 "text/markdown",
                 source_id=evidence.source_url,
                 metadata={
@@ -213,5 +255,66 @@ async def fetch_evidence(
                 evidence.source_url,
                 exc,
             )
+            
+        # Stream artifacts to S3 using the StorageService API
+        if evidence.artifacts:
+            import httpx
+            import json
+            metadata_lines = []
+            
+            for art in evidence.artifacts:
+                try:
+                    logger.info(f"[ArtifactStream] Downloading {art.url}...")
+                    async with httpx.AsyncClient(verify=False, follow_redirects=True) as client:
+                        response = await client.get(art.url, timeout=30.0)
+                        if response.status_code == 200:
+                            pdf_bytes = response.content
+                            
+                            filename = art.url.split('?')[0].rstrip('/').split('/')[-1]
+                            if not filename.endswith('.pdf'):
+                                filename = f"{_content_hash(art.url)}.pdf"
+                                
+                            if job_id:
+                                key = f"artifacts/{job_id}/{filename}"
+                            else:
+                                key = f"artifacts/{filename}"
+                                
+                            put_result = await storage_service.put_object(
+                                key=key,
+                                data=pdf_bytes,
+                                content_type=art.content_type,
+                                metadata={
+                                    "source_url": art.url,
+                                    "title": art.title or "",
+                                },
+                            )
+                            if put_result.success:
+                                art.storage_key = put_result.storage_key
+                                logger.info(
+                                    f"[ArtifactStream] ✅ Uploaded '{art.title}' → s3:{key} "
+                                    f"({len(pdf_bytes):,} bytes)"
+                                )
+                                metadata_lines.append(f"{filename} -> {art.url}")
+                            else:
+                                logger.warning(f"[ArtifactStream] S3 put failed for {art.url}: {put_result.error}")
+                        else:
+                            logger.warning(f"[ArtifactStream] HTTP {response.status_code} for {art.url}")
+                except Exception as e:
+                    logger.warning(f"Failed to stream artifact {art.url}: {e}")
+                    
+            # Write metadata.txt to S3 for the job
+            if metadata_lines and job_id:
+                try:
+                    metadata_content = "\n".join(metadata_lines)
+                    metadata_key = f"artifacts/{job_id}/metadata.txt"
+                    await storage_service.put_object(
+                        key=metadata_key,
+                        data=metadata_content.encode("utf-8"),
+                        content_type="text/plain",
+                        metadata={"type": "artifact_metadata"}
+                    )
+                    logger.info(f"[ArtifactStream] 📝 Uploaded artifact metadata to s3:{metadata_key}")
+                except Exception as e:
+                    logger.warning(f"Failed to save metadata.txt: {e}")
 
     return evidence

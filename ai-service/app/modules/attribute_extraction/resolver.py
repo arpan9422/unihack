@@ -50,15 +50,17 @@ def _usable_confidence(cv: ConflictValue) -> Optional[float]:
 def resolve_conflict(
     conflict: AttributeConflict,
 ) -> ResolutionResult:
-    """Resolve a conflict using source priority, then confidence for ties.
+    """Resolve a conflict using source independence and semantic confidence scoring.
 
     Resolution strategy:
-    1. Apply source-priority resolution.
-    2. If source priority produces a unique winner → return that result.
-    3. If source priority has a tie (highest-priority values disagree) →
-       apply confidence-based resolution among ONLY the highest-priority
-       candidates.
-    4. If confidence also ties → UNRESOLVED.
+    1. Group values by their normalized value (or stripped raw value).
+    2. For each group, count the number of distinct independent domains that support it.
+    3. Calculate an aggregate score taking into account:
+       - Domain Consensus (independent source support is a strong multiplier)
+       - Average Product Match Confidence
+       - Average Attribute Confidence
+       - Source Priority weight
+    4. The group with the highest score wins.
 
     Args:
         conflict: The AttributeConflict to resolve.
@@ -74,37 +76,19 @@ def resolve_conflict(
             reason="Insufficient distinct values to resolve",
         )
 
-    # --- Step 1: Source priority resolution ---
-
-    # Find the highest priority among all values
-    max_priority = 0
+    # 1. Group by value
+    value_groups: Dict[str, List[ConflictValue]] = {}
     for cv in conflict.values:
-        st = _extract_source_type(cv)
-        p = _get_source_priority(st)
-        if p > max_priority:
-            max_priority = p
+        key = (cv.normalized_value or cv.value or "").strip().lower()
+        if not key:
+            continue
+        if key not in value_groups:
+            value_groups[key] = []
+        value_groups[key].append(cv)
 
-    # Collect all values that have the highest priority
-    highest_priority_values: List[ConflictValue] = []
-    highest_priority_source_types: set = set()
-    for cv in conflict.values:
-        st = _extract_source_type(cv)
-        p = _get_source_priority(st)
-        if p == max_priority:
-            highest_priority_values.append(cv)
-            highest_priority_source_types.add(st or "other")
-
-    # Check if all highest-priority values agree
-    highest_value_keys = {
-        (cv.normalized_value or cv.value or "").strip()
-        for cv in highest_priority_values
-    }
-
-    if len(highest_value_keys) == 1:
-        # Source priority produced a unique winner (or all agree)
-        winner = highest_priority_values[0]
-        winning_st = _extract_source_type(winner) or "other"
-
+    if len(value_groups) <= 1:
+        # If they actually all agree when lowercased, just resolve
+        winner = conflict.values[0]
         resolved = ResolvedAttribute(
             attribute_name=conflict.attribute_name,
             value=winner.value or "",
@@ -112,107 +96,127 @@ def resolve_conflict(
             unit=None,
             status="resolved",
             resolution_status=ResolutionStatus.RESOLVED,
-            resolution_method=ResolutionMethod.SOURCE_PRIORITY,
+            resolution_method=ResolutionMethod.CONFIDENCE,
             confidence=winner.confidence,
             evidence_source_url=winner.evidence_source_url,
             supporting_text=winner.supporting_text,
-            resolution_reason=(
-                f"Resolved by source priority: {winning_st} source selected "
-                f"over lower-priority sources"
-            ),
+            resolution_reason="Resolved automatically: All values normalize to the same string.",
             competing_values=list(conflict.values),
             metadata=winner.metadata,
         )
-
         return ResolutionResult(
             attribute_name=conflict.attribute_name,
             status=ResolutionStatus.RESOLVED,
             resolved_attribute=resolved,
             conflict=conflict,
-            reason=(
-                f"Source priority resolution: {winning_st} source has "
-                f"highest configured priority ({max_priority})"
-            ),
+            reason="All values agree when normalized."
         )
 
-    # --- Step 2: Source priority tie → confidence among highest-priority ---
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    # 2. Compute scores per group
+    group_scores = []
+    for key, group in value_groups.items():
+        distinct_domains = set()
+        total_prod_match = 0.0
+        total_attr_conf = 0.0
+        max_source_priority = 0
 
-    # Filter to only highest-priority values for confidence comparison
-    scored: List[tuple] = []
-    for cv in highest_priority_values:
-        c = _usable_confidence(cv)
-        if c is not None:
-            scored.append((c, cv))
-
-    if len(scored) < 2:
-        return ResolutionResult(
-            attribute_name=conflict.attribute_name,
-            status=ResolutionStatus.UNRESOLVED,
-            conflict=conflict,
-            reason=(
-                f"Unresolved: highest-priority sources "
-                f"({', '.join(sorted(highest_priority_source_types))}) "
-                f"disagree on value with insufficient confidence data"
-            ),
+        for cv in group:
+            domain = cv.metadata.get("domain") or cv.evidence_source_url
+            distinct_domains.add(domain)
+            
+            total_prod_match += getattr(cv, "product_match_confidence", 1.0)
+            total_attr_conf += getattr(cv, "attribute_confidence", 1.0)
+            
+            st = _extract_source_type(cv)
+            sp = _get_source_priority(st)
+            if sp > max_source_priority:
+                max_source_priority = sp
+                
+        n = len(group)
+        avg_prod_match = total_prod_match / n
+        avg_attr_conf = total_attr_conf / n
+        
+        # Scoring function:
+        # Base confidence: average product match * average attribute match
+        # Domain multiplier: Each distinct domain provides a boost (consensus)
+        # Source Priority multiplier: Small boost for having an official source
+        base_confidence = avg_prod_match * avg_attr_conf
+        domain_multiplier = 1.0 + (0.5 * (len(distinct_domains) - 1))
+        priority_multiplier = 1.0 + (max_source_priority * 0.1)
+        
+        # Semantic ID Penalty: Penalize distributor SKUs over true MPNs
+        semantic_multiplier = 1.0
+        if conflict.attribute_name in ("model_number", "mpn"):
+            val_str = key
+            if val_str.startswith("#") or "sku:" in val_str:
+                semantic_multiplier = 0.5  # Heavy penalty for #S-20035M
+            elif len(val_str) <= 4 and not val_str.isdigit():
+                semantic_multiplier = 0.6  # Penalty for short distributor codes like ZSRS
+                
+        score = base_confidence * domain_multiplier * priority_multiplier * semantic_multiplier
+        
+        logger.info(
+            "Attribute '%s' value group '%s': avg_prod_match=%.2f, avg_attr_conf=%.2f, "
+            "domains=%d, priority_mult=%.2f -> Final Score: %.2f",
+            conflict.attribute_name, key, avg_prod_match, avg_attr_conf,
+            len(distinct_domains), priority_multiplier, score
         )
+        
+        # Pick the best representative value from the group (highest source priority or confidence)
+        best_cv = max(group, key=lambda cv: (_get_source_priority(_extract_source_type(cv)), cv.confidence))
+        
+        group_scores.append((score, len(distinct_domains), base_confidence, best_cv, key))
 
-    # Find the highest confidence among highest-priority values
-    max_confidence = max(c for c, _ in scored)
+    group_scores.sort(key=lambda x: x[0], reverse=True)
 
-    # Collect all highest-priority values with the highest confidence
-    highest_conf = [(c, cv) for c, cv in scored if c == max_confidence]
+    # Check for tie
+    if len(group_scores) > 1:
+        top_score = group_scores[0][0]
+        runner_up_score = group_scores[1][0]
+        # If the scores are exactly the same or extremely close, it's a tie
+        if abs(top_score - runner_up_score) < 0.01:
+            return ResolutionResult(
+                attribute_name=conflict.attribute_name,
+                status=ResolutionStatus.UNRESOLVED,
+                conflict=conflict,
+                reason="Unresolved: Top conflicting values have perfectly tied consensus scores.",
+            )
 
-    # Check if all highest-confidence values agree
-    highest_conf_value_keys = {
-        (cv.normalized_value or cv.value or "").strip()
-        for _, cv in highest_conf
-    }
+    # 3. We have a clear winner
+    winner_score, winner_domains, winner_base_conf, winner_cv, winner_key = group_scores[0]
+    winning_st = _extract_source_type(winner_cv) or "other"
 
-    if len(highest_conf_value_keys) == 1:
-        # Confidence broke the tie
-        winner_cv = highest_conf[0][1]
-        winning_st = _extract_source_type(winner_cv) or "other"
+    resolved = ResolvedAttribute(
+        attribute_name=conflict.attribute_name,
+        value=winner_cv.value or "",
+        normalized_value=winner_cv.normalized_value,
+        unit=None,
+        status="resolved",
+        resolution_status=ResolutionStatus.RESOLVED,
+        resolution_method=ResolutionMethod.CONFIDENCE,
+        confidence=winner_cv.confidence,
+        evidence_source_url=winner_cv.evidence_source_url,
+        supporting_text=winner_cv.supporting_text,
+        resolution_reason=(
+            f"Resolved by Semantic Consensus: Score {winner_score:.2f} "
+            f"supported by {winner_domains} independent domain(s)."
+        ),
+        competing_values=list(conflict.values),
+        metadata=winner_cv.metadata,
+    )
 
-        resolved = ResolvedAttribute(
-            attribute_name=conflict.attribute_name,
-            value=winner_cv.value or "",
-            normalized_value=winner_cv.normalized_value,
-            unit=None,
-            status="resolved",
-            resolution_status=ResolutionStatus.RESOLVED,
-            resolution_method=ResolutionMethod.CONFIDENCE,
-            confidence=winner_cv.confidence,
-            evidence_source_url=winner_cv.evidence_source_url,
-            supporting_text=winner_cv.supporting_text,
-            resolution_reason=(
-                f"Resolved by confidence among tied highest-priority sources "
-                f"({winning_st}): confidence {max_confidence:.4f} uniquely "
-                f"selected"
-            ),
-            competing_values=list(conflict.values),
-            metadata=winner_cv.metadata,
-        )
+    logger.info(
+        "Resolved conflict for '%s': Winner is '%s' with score %.2f",
+        conflict.attribute_name, winner_cv.value, winner_score
+    )
 
-        return ResolutionResult(
-            attribute_name=conflict.attribute_name,
-            status=ResolutionStatus.RESOLVED,
-            resolved_attribute=resolved,
-            conflict=conflict,
-            reason=(
-                f"Confidence resolution among tied {winning_st} sources: "
-                f"highest confidence ({max_confidence:.4f}) uniquely selected"
-            ),
-        )
-
-    # Confidence also tied → unresolved
     return ResolutionResult(
         attribute_name=conflict.attribute_name,
-        status=ResolutionStatus.UNRESOLVED,
+        status=ResolutionStatus.RESOLVED,
+        resolved_attribute=resolved,
         conflict=conflict,
-        reason=(
-            f"Unresolved: highest-priority sources "
-            f"({', '.join(sorted(highest_priority_source_types))}) "
-            f"have equal confidence ({max_confidence:.4f}) and disagree "
-            f"on value"
-        ),
+        reason=(f"Semantic consensus resolution: Winner selected based on independent source support.")
     )

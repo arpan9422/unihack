@@ -91,7 +91,33 @@ async def parse_document(
     )
 
     # Build full text from pages
-    full_text = "\n\n".join(page.text for page in pages if page.text)
+    # We now pass pages to the LLM structurer BEFORE chunking
+    from app.services.llm import get_llm_service
+    from app.modules.document_parsing.llm_structurer import structure_parsed_document
+    
+    # We reconstruct a temporary ParsedDocument to pass to the structurer
+    temp_doc = ParsedDocument(
+        source_url=source_url,
+        content_type=content_type,
+        extraction_method=extraction_method,
+        document_type=doc_type,
+        pages=pages,
+        full_text="",
+        chunks=[],
+        total_pages=len(pages),
+        total_chunks=0,
+        content_length=0
+    )
+    
+    try:
+        llm_svc = get_llm_service()
+        # The structurer updates temp_doc.pages and temp_doc.full_text in-place
+        await structure_parsed_document(temp_doc, llm_svc)
+        pages = temp_doc.pages
+        full_text = temp_doc.full_text
+    except Exception as e:
+        logger.warning(f"Failed to apply LLM structuring to document: {e}")
+        full_text = "\n\n".join(page.text for page in pages if page.text)
 
     # Extract storage references
     storage_key = evidence_ref.storage_key if evidence_ref else None

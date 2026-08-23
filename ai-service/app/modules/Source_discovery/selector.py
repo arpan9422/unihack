@@ -44,36 +44,50 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 # Marketplace/distributor domain patterns to exclude
-# These are common e-commerce platforms that should not be selected
-# for the intended enrichment flow.
+# These are common e-commerce platforms, social media, and irrelevant
+# sites that should never be selected for product intelligence enrichment.
 MARKETPLACE_DOMAINS = frozenset({
-    "amazon.com",
-    "amazon.co.uk",
-    "amazon.de",
-    "amazon.fr",
-    "amazon.co.jp",
-    "ebay.com",
-    "ebay.co.uk",
-    "walmart.com",
-    "target.com",
-    "bestbuy.com",
-    "bestbuy.ca",
+    # E-commerce marketplaces
+    "amazon.com", "amazon.co.uk", "amazon.de", "amazon.fr", "amazon.co.jp",
+    "amazon.ca", "amazon.com.au", "amazon.in",
+    "ebay.com", "ebay.co.uk",
+    "walmart.com", "target.com",
+    "bestbuy.com", "bestbuy.ca",
     "newegg.com",
-    "aliexpress.com",
-    "alibaba.com",
+    "aliexpress.com", "alibaba.com",
     "etsy.com",
-    "shopify.com",
-    "wix.com",
-    "squarespace.com",
-    "bigcommerce.com",
-    "facebook.com",
+    "shopify.com", "wix.com", "squarespace.com", "bigcommerce.com",
+    # Social / messaging
+    "facebook.com", "m.facebook.com",
     "instagram.com",
     "pinterest.com",
     "tiktok.com",
-    "twitter.com",
-    "x.com",
-    "youtube.com",
+    "twitter.com", "x.com",
+    "youtube.com", "youtu.be",
     "vimeo.com",
+    "whatsapp.com", "web.whatsapp.com",
+    "telegram.org", "t.me",
+    "discord.com", "discord.gg",
+    "reddit.com", "old.reddit.com",
+    "linkedin.com",
+    "snapchat.com",
+    # Video/media download tools (never contain product data)
+    "viddit.io", "redsv.com", "snapany.com", "rapidsave.com",
+    "klipa.ai", "redditsave.com", "savevideo.me",
+    # Foreign-language forums with no product data relevance
+    "zhihu.com",
+    "kaskus.co.id", "m.kaskus.co.id",
+    "elektroda.pl",
+    "pasja-informatyki.pl", "forum.pasja-informatyki.pl",
+    # Generic content farms / answer sites
+    "quora.com",
+    "answers.com",
+    "wikihow.com",
+    "ehow.com",
+    # Support / help sites for competing products
+    "support.google.com",
+    "support.microsoft.com",
+    "support.apple.com",
 })
 
 # Domain suffixes that indicate marketplace/distributor

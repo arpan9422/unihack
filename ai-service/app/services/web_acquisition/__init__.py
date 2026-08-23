@@ -13,11 +13,7 @@ Public API::
     search = await service.search("widget pump", limit=10)
     page = await service.scrape_url("https://example.com")
 """
-from app.services.web_acquisition.crawl4ai_client import (
-    Crawl4AIClient,
-    get_crawl4ai_client,
-    shutdown_crawl4ai_client,
-)
+
 from app.services.web_acquisition.errors import (
     WebAcquisitionAPIError,
     WebAcquisitionAuthError,
@@ -27,10 +23,9 @@ from app.services.web_acquisition.errors import (
     WebAcquisitionRateLimitError,
     WebAcquisitionTimeoutError,
 )
-from app.services.web_acquisition.jina_client import (
-    JinaClient,
-    get_jina_client,
-    shutdown_jina_client,
+from app.services.web_acquisition.firecrawl_client import (
+    FirecrawlSearchClient,
+    get_firecrawl_client,
 )
 from app.services.web_acquisition.models import (
     CrawlResult,
@@ -41,16 +36,10 @@ from app.services.web_acquisition.models import (
     SearchResult,
 )
 from app.services.web_acquisition.search_providers import (
-    JinaSearchProvider,
+    FirecrawlSearchProvider,
     SearchProvider,
-    SearXNGSearchProvider,
     get_search_provider,
     shutdown_search_providers,
-)
-from app.services.web_acquisition.searxng_client import (
-    SearXNGClient,
-    get_searxng_client,
-    shutdown_searxng_client,
 )
 from app.services.web_acquisition.service import (
     WebAcquisitionClient,
@@ -67,22 +56,13 @@ __all__ = [
     "shutdown_web_acquisition",
     # Search providers
     "SearchProvider",
-    "JinaSearchProvider",
-    "SearXNGSearchProvider",
+    "FirecrawlSearchProvider",
     "get_search_provider",
     "shutdown_search_providers",
-    # Jina
-    "JinaClient",
-    "get_jina_client",
-    "shutdown_jina_client",
-    # SearXNG
-    "SearXNGClient",
-    "get_searxng_client",
-    "shutdown_searxng_client",
-    # Crawl4AI
-    "Crawl4AIClient",
-    "get_crawl4ai_client",
-    "shutdown_crawl4ai_client",
+    # Firecrawl
+    "FirecrawlSearchClient",
+    "get_firecrawl_client",
+
     # Errors
     "WebAcquisitionError",
     "WebAcquisitionConfigurationError",

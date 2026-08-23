@@ -129,12 +129,16 @@ Do NOT prioritize queries targeting:
 
 ## QUERY STRATEGY
 
-Generate 3 to 5 targeted, high-precision search queries specifically designed to find:
-1. Official manufacturer product pages & technical specifications: "[brand] [model] specification sheet"
-2. Technical PDF documentation & user manuals: "[model] user manual filetype:pdf" or "[model] datasheet filetype:pdf"
-3. Key technical attribute clusters (e.g. dimensions, ratings, cycles, power, capacity): "[model] [key attributes] technical data"
+Generate EXACTLY ONE single search query that contains ALL of the product's exact identifiers (brand, model number, product name) separated by a space.
+Do NOT generate multiple queries. 
+Do NOT add any extra words like "datasheet", "pdf", "manual", "technical data", or "specifications".
 
-Keep queries concise, focused on authoritative technical datasheets and official manufacturer sources.
+Example valid query:
+"[brand] [model] [product name]"
+
+CRITICAL: Firecrawl requires raw, space-separated keywords. 
+Do NOT use ANY search operators (like `filetype:pdf`, `site:`, OR/AND, quotes, or plus signs). 
+Just return plain space-separated words containing only the product identifiers in a single string.
 
 ## SECURITY NOTICE
 
@@ -376,19 +380,8 @@ class DiscoveryPlanner:
                 MAX_QUERIES,
             )
 
-        # Enforce max_sources upper bound
-        if plan.max_sources > MAX_SOURCES_UPPER_BOUND:
-            plan = plan.model_copy(
-                update={"max_sources": MAX_SOURCES_UPPER_BOUND}
-            )
-            logger.warning(
-                "Plan max_sources capped from original to %d",
-                MAX_SOURCES_UPPER_BOUND,
-            )
-
-        # Ensure max_sources is at least 1
-        if plan.max_sources < 1:
-            plan = plan.model_copy(update={"max_sources": DEFAULT_MAX_SOURCES})
+        # HARDCODE max_sources to 20, ignoring the LLM's choice
+        plan = plan.model_copy(update={"max_sources": 20})
 
         # Enforce source type filtering (remove invalid types)
         valid_source_types = [

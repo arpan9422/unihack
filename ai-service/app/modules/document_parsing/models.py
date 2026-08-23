@@ -73,6 +73,10 @@ class ParsedPage(BaseModel):
         default_factory=list,
         description="Extracted table content (if available)",
     )
+    images: List[str] = Field(
+        default_factory=list,
+        description="Base64 encoded images from the page (if available)",
+    )
     metadata: Dict[str, Any] = Field(
         default_factory=dict,
         description="Additional page metadata",

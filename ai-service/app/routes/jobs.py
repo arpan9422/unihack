@@ -19,6 +19,7 @@ from sqlalchemy import text
 
 from app.db.database import get_session_factory
 from app.modules.product_intelligence.canonical_report import ProductIntelligenceResponse
+from app.modules.product_intelligence.pim_exporter import export_to_pim_format
 from app.modules.source_discovery.models import ProductContext
 from app.schemas.job_submission import (
     JobEventResponse,
@@ -307,6 +308,21 @@ async def get_job_result(job_id: UUID) -> ProductIntelligenceResponse:
         status_code=404,
         detail=f"No completed product intelligence report artifact found for job {job_uuid_str}",
     )
+
+
+@router.get(
+    "/{job_id}/export/pim",
+    summary="Export Job Result to PIM Format",
+    description="Retrieve the product intelligence result flattened into a standard PIM column-oriented format.",
+)
+async def export_job_result_pim(job_id: UUID) -> dict:
+    """Export the canonical product intelligence result as a flattened PIM schema.
+    
+    Internally fetches the completed job result and maps it to the
+    hardcoded static and dynamic column format required for PIM ingestion.
+    """
+    canonical_result = await get_job_result(job_id)
+    return export_to_pim_format(canonical_result)
 
 
 # ---------------------------------------------------------------------------

@@ -121,8 +121,14 @@ class Settings(BaseSettings):
     # LLM provider configuration.
     llm_provider: str = "ollama"
     ollama_api_key: str = ""
+    ollama_api_key_1: str = ""
+    ollama_api_key_2: str = ""
+    ollama_api_key_3: str = ""
+    ollama_api_key_4: str = ""
+    ollama_api_key_5: str = ""
     ollama_base_url: str = "https://ollama.com"
-    ollama_model: str = "kimi-k2.6"
+    ollama_model: str = "gpt-oss-120b-cloud"
+    ollama_vision_model: str = "gemma4:31b-cloud"
     llm_timeout: int = 60
 
     # Langfuse observability.
@@ -133,9 +139,15 @@ class Settings(BaseSettings):
     langfuse_tracing_environment: str = "development"
 
     # Web acquisition — search provider + Crawl4AI (scrape/crawl).
-    # Jina Search is the primary provider; SearXNG remains available as an
-    # optional/local provider. Provider selection is driven by SEARCH_PROVIDER.
-    search_provider: str = "jina"
+    # Firecrawl is the primary search provider.  Jina and SearXNG remain
+    # available as fallback / local providers.
+    # Provider selection is driven by SEARCH_PROVIDER.
+    search_provider: str = "firecrawl"
+    # Firecrawl search (primary)
+    firecrawl_api_key: str = ""
+    firecrawl_timeout: int = 30
+    firecrawl_enabled: bool = True
+    # Jina Search (legacy / fallback)
     jina_api_key: str = ""
     jina_search_url: str = "https://s.jina.ai"
     jina_timeout: int = 30
@@ -235,37 +247,30 @@ class Settings(BaseSettings):
 
     @property
     def web_acquisition_config(self) -> dict:
-        """Return web acquisition (search provider + Crawl4AI) configuration.
+        """Return web acquisition (Firecrawl search + Crawl4AI) configuration.
 
-        Validates ONLY the active search provider's required configuration:
+        Validates the required configuration:
 
-        - ``jina`` (default/primary) requires ``JINA_API_KEY``.
-        - ``searxng`` (optional/local) requires ``SEARXNG_URL``.
+        - ``firecrawl`` (sole provider) requires ``FIRECRAWL_API_KEY``.
 
         Crawl4AI URL is always required for scraping/crawling.
 
         Infrastructure failures must remain visible — an unconfigured
         boundary is an error, not silently-disabled behavior.
         """
-        provider = (self.search_provider.strip().lower() or "jina") if self.search_provider else "jina"
-        if provider not in ("jina", "searxng"):
+        provider = (self.search_provider.strip().lower() or "firecrawl") if self.search_provider else "firecrawl"
+        if provider != "firecrawl":
             raise WebAcquisitionConfigurationError(
-                f"SEARCH_PROVIDER must be 'jina' or 'searxng', got '{provider}'."
+                f"SEARCH_PROVIDER must be 'firecrawl', got '{provider}'. "
+                "SearXNG and Jina have been removed."
             )
 
-        searxng_url = self.searxng_url.strip() if self.searxng_url else ""
-        if provider == "jina":
-            jina_api_key = self.jina_api_key.strip() if self.jina_api_key else ""
-            if not jina_api_key:
-                raise WebAcquisitionConfigurationError(
-                    "JINA_API_KEY is not configured. Set JINA_API_KEY to your "
-                    "Jina Search API key (https://jina.ai)."
-                )
-        elif not searxng_url:
-                raise WebAcquisitionConfigurationError(
-                    "SEARXNG_URL is not configured. Set SEARXNG_URL to the "
-                    "SearXNG instance base URL (e.g. http://localhost:8888)."
-                )
+        firecrawl_api_key = self.firecrawl_api_key.strip() if self.firecrawl_api_key else ""
+        if not firecrawl_api_key:
+            raise WebAcquisitionConfigurationError(
+                "FIRECRAWL_API_KEY is not configured. Set FIRECRAWL_API_KEY to your "
+                "Firecrawl API key (https://firecrawl.dev)."
+            )
 
         crawl4ai_url = self.crawl4ai_url.strip() if self.crawl4ai_url else ""
         if not crawl4ai_url:
@@ -275,17 +280,13 @@ class Settings(BaseSettings):
             )
         return {
             "search_provider": provider,
-            "jina_api_key": self.jina_api_key.strip() if self.jina_api_key else "",
-            "jina_search_url": self.jina_search_url.strip() or "https://s.jina.ai",
-            "jina_timeout": self.jina_timeout,
-            "searxng_url": searxng_url,
-            "searxng_timeout": self.searxng_timeout,
+            "firecrawl_api_key": firecrawl_api_key,
+            "firecrawl_timeout": self.firecrawl_timeout,
             "crawl4ai_url": crawl4ai_url,
             "crawl4ai_timeout": self.crawl4ai_timeout,
         }
 
 
-@lru_cache
 def get_settings() -> Settings:
     """Return the application settings singleton."""
     return Settings()

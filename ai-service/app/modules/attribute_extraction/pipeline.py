@@ -35,6 +35,7 @@ from app.modules.attribute_extraction.enrichment_batch import (
 from app.modules.attribute_extraction.models import (
     AttributeExtractionResult,
     EnrichedAttribute,
+    EntityRelationships,
     ExtractedAttribute,
 )
 from app.modules.attribute_extraction.normalizer import (
@@ -79,6 +80,10 @@ class AttributeIntelligenceResult(BaseModel):
     status: PipelineStatus = Field(
         ...,
         description="Pipeline completion status",
+    )
+    entities: Optional[EntityRelationships] = Field(
+        None,
+        description="Core entity relationships extracted to anchor the product",
     )
     attributes: List[ExtractedAttribute] = Field(
         default_factory=list,
@@ -247,7 +252,12 @@ async def run_attribute_intelligence(
         )
 
         # Stage 5: Detect conflicts
-        conflicts = detect_attribute_conflicts(normalized_attributes)
+        # Only structurally and semantically VALID attributes participate in conflict resolution.
+        # This prevents low-confidence hallucinations from slipping into the canonical product identity.
+        valid_attributes = [
+            vr.attribute for vr in validation_results if vr.is_valid
+        ]
+        conflicts = detect_attribute_conflicts(valid_attributes)
 
         # Stage 6: Resolve each conflict
         resolutions: List[ResolutionResult] = []
@@ -277,8 +287,9 @@ async def run_attribute_intelligence(
 
         return AttributeIntelligenceResult(
             status=pipeline_status,
+            entities=extraction_result.entities,
             attributes=attributes,
-            normalized_attributes=normalized_attributes,
+            normalized_attributes=valid_attributes,  # Only pass valid attributes down the pipeline
             enriched_attributes=enriched_attributes,
             validation_results=validation_results,
             conflicts=conflicts,

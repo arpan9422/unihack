@@ -2,7 +2,7 @@
 
 All web search/scrape/crawl operations MUST go through this module.
 LangGraph nodes and pipeline modules depend only on
-:class:`WebAcquisitionService`; they never import Jina, SearXNG, or
+:class:`WebAcquisitionService`; they never import Firecrawl or
 Crawl4AI clients directly.
 
 Architecture::
@@ -11,17 +11,15 @@ Architecture::
         ↓
     WebAcquisitionService (this module)
         ↓
-    SearchProvider (jina | searxng)  |  Crawl4AIClient (scrape/crawl/links)
+    FirecrawlSearchProvider  |  'AgenticScraper' (scrape/crawl/links)
         ↓
-    Jina Search API | SearXNG server  |  Crawl4AI server (Chromium/Playwright)
+    Firecrawl Search API     |  Crawl4AI server (Chromium/Playwright)
 
 Observability: each operation emits a Langfuse span observation via the
-existing observability infrastructure (same pattern as the retired
-Firecrawl service).
+existing observability infrastructure.
 
-The concrete implementation is ``WebAcquisitionClient``, composed of a
-pluggable :class:`SearchProvider` (Jina by default, SearXNG optional) and
-a Crawl4AI client (scrape/crawl/link discovery). Use
+The concrete implementation is ``WebAcquisitionClient``, composed of
+the Firecrawl :class:`SearchProvider` and a Crawl4AI client. Use
 ``get_web_acquisition_service()`` for the singleton.
 """
 from __future__ import annotations
@@ -33,10 +31,7 @@ from typing import List, Optional
 from urllib.parse import urlparse
 
 from app.core.config import get_settings
-from app.services.web_acquisition.crawl4ai_client import (
-    Crawl4AIClient,
-    get_crawl4ai_client,
-)
+
 from app.services.web_acquisition.errors import (
     WebAcquisitionAuthError,
     WebAcquisitionConfigurationError,
@@ -49,10 +44,8 @@ from app.services.web_acquisition.models import (
 )
 from app.services.web_acquisition.search_providers import (
     SearchProvider,
-    SearXNGSearchProvider,
     get_search_provider,
 )
-from app.services.web_acquisition.searxng_client import SearXNGClient
 
 logger = logging.getLogger(__name__)
 
@@ -75,8 +68,8 @@ def _extract_domain(url: str) -> str:
 class WebAcquisitionService(abc.ABC):
     """Provider-independent web acquisition interface.
 
-    Concrete implementations combine a pluggable search provider (Jina or
-    SearXNG) and scrape + crawl + link discovery (Crawl4AI) behind this
+    Concrete implementations combine a Firecrawl search provider
+    and scrape + crawl + link discovery (Crawl4AI) behind this
     stable contract.
     """
 
@@ -150,40 +143,39 @@ class WebAcquisitionService(abc.ABC):
 
 
 class WebAcquisitionClient(WebAcquisitionService):
-    """Concrete web acquisition service composed of a SearchProvider + Crawl4AI."""
+    """Concrete web acquisition service composed of FirecrawlSearchProvider + Crawl4AI."""
 
     def __init__(
         self,
         search_provider: Optional[SearchProvider] = None,
-        searxng_client: Optional[SearXNGClient] = None,
-        crawl4ai_client: Optional[Crawl4AIClient] = None,
+        agentic_scraper: Optional['AgenticScraper'] = None,
+        # Legacy parameter kept for test backward-compat — ignored.
+        searxng_client: object = None,
     ) -> None:
         """Initialize the client.
 
         Args:
             search_provider: Optional SearchProvider (for testing). Defaults
-                to the provider selected by ``SEARCH_PROVIDER``.
-            searxng_client: Optional SearXNG client (legacy, for testing).
-                Only used when ``search_provider`` is not provided.
-            crawl4ai_client: Optional Crawl4AI client (for testing).
+                to the Firecrawl provider selected by ``SEARCH_PROVIDER``.
+            agentic_scraper: Optional Crawl4AI client (for testing).
+            searxng_client: Deprecated / ignored. Kept only so existing test
+                fixtures that pass ``searxng_client=mock`` still construct
+                without error.
         """
         self._search_provider = search_provider
-        self._searxng = searxng_client
-        self._crawl4ai = crawl4ai_client
+        self._crawl4ai = agentic_scraper
 
     def _get_search_provider(self) -> SearchProvider:
         if self._search_provider is not None:
             return self._search_provider
-        if self._searxng is not None:
-            # Backward compatibility: a raw SearXNG client is wrapped in a
-            # SearXNG search provider.
-            return SearXNGSearchProvider(client=self._searxng)
         return get_search_provider()
 
-    def _get_crawl4ai(self) -> Crawl4AIClient:
-        if self._crawl4ai is None:
-            self._crawl4ai = get_crawl4ai_client()
-        return self._crawl4ai
+    def _get_agentic_scraper(self):
+        if not hasattr(self, '_agentic_scraper') or self._agentic_scraper is None:
+            from app.services.web_acquisition.agentic_scraper import AgenticScraper
+            from app.services.llm import get_llm_service
+            self._agentic_scraper = AgenticScraper(get_llm_service())
+        return self._agentic_scraper
 
     # ------------------------------------------------------------------
     # Search (SearchProvider)
@@ -324,36 +316,66 @@ class WebAcquisitionClient(WebAcquisitionService):
         result: Optional[ScrapeResult] = None
         crawl4ai_exc: Optional[Exception] = None
 
-        # 1. Primary: Crawl4AI (bounded timeout 6s)
-        crawl_timeout = min(timeout or 6.0, 6.0)
+        # 1. Primary: Firecrawl
+        from app.services.web_acquisition.models import ScrapeMetadata
+        scrape_timeout = timeout or 60.0
+        
+        result = None
+        markdown_content = ""
+        html_content = ""
+        
+        # 1. Firecrawl for normal text scraping
         try:
-            result = await self._get_crawl4ai().scrape_url(
-                url,
-                formats=formats,
-                only_main_content=only_main_content,
-                render_js=render_js,
-                timeout=crawl_timeout,
-            )
+            from app.services.web_acquisition.firecrawl_client import get_firecrawl_client
+            fc_client = get_firecrawl_client()
+            logger.info("Attempting Firecrawl scrape for %s", url)
+            fc_res = await fc_client.scrape(url, formats=["markdown", "html"], timeout=timeout or 30000)
+            
+            if "markdown" in fc_res:
+                markdown_content = fc_res.get("markdown", "")
+                html_content = fc_res.get("html", "")
+            elif "data" in fc_res:
+                markdown_content = fc_res["data"].get("markdown", "")
+                html_content = fc_res["data"].get("html", "")
+                
+            if markdown_content:
+                logger.info("✅ Firecrawl scrape succeeded for %s", url)
+            else:
+                logger.warning("Firecrawl returned empty content for %s", url)
         except Exception as exc:
-            crawl4ai_exc = exc
-            logger.debug("Crawl4AI scrape failed for %s: %s", url, exc)
-            if isinstance(exc, (WebAcquisitionAuthError, WebAcquisitionConfigurationError)):
-                if lf_span is not None:
-                    try:
-                        duration = time.monotonic() - start
-                        lf_span.update(
-                            level="ERROR",
-                            status_message=f"{type(exc).__name__}: {exc}",
-                            output={
-                                "success": False,
-                                "duration_seconds": round(duration, 3),
-                                "error_type": type(exc).__name__,
-                            },
-                        )
-                    except Exception:
-                        pass
-                raise
+            logger.warning("Firecrawl scrape failed for %s: %s", url, exc)
 
+        # 2. AgenticScraper for clicking links and finding PDF/Image artifacts
+        agentic_artifacts = []
+        try:
+            logger.info("🤖 Running AgenticScraper to click links and extract artifacts for %s", url)
+            scraper = self._get_agentic_scraper()
+            scrape_output = await scraper.scrape(url)
+            agentic_artifacts = scrape_output.get("artifacts", [])
+            
+            # If Firecrawl completely failed or returned unusable data, fallback to AgenticScraper's markdown
+            if len(markdown_content.strip()) < 50 and scrape_output.get("markdown"):
+                markdown_content = scrape_output.get("markdown", "")
+                logger.info("Using AgenticScraper markdown as fallback for %s", url)
+                
+        except Exception as exc:
+            logger.warning("AgenticScraper failed for %s: %s", url, exc)
+
+        if markdown_content or html_content:
+            result = ScrapeResult(
+                url=url,
+                html=html_content,
+                markdown=markdown_content,
+                artifacts=agentic_artifacts,
+                success=True,
+                metadata=ScrapeMetadata(
+                    status_code=200,
+                    source_url=url,
+                    extra={"acquisition_method": "firecrawl_plus_agentic"}
+                )
+            )
+            logger.info("✅ Scrape succeeded for %s (Found %d artifacts via AgenticScraper)", url, len(agentic_artifacts))
+        
         def _is_unusable(res: Optional[ScrapeResult]) -> bool:
             if res is None or not res.success:
                 return True
@@ -367,19 +389,6 @@ class WebAcquisitionClient(WebAcquisitionService):
             if res.metadata and res.metadata.status_code in (401, 403, 429, 500, 502, 503):
                 return True
             return False
-
-        # 2. Fallback: Jina Reader (bypasses Cloudflare/anti-bot, bounded timeout 5s)
-        if _is_unusable(result):
-            try:
-                from app.services.web_acquisition.jina_client import get_jina_client
-                jina = get_jina_client()
-                jina_result = await jina.scrape_url(url, timeout=min(timeout or 5.0, 5.0))
-                if not _is_unusable(jina_result):
-                    logger.info("Anti-bot bypass succeeded with Jina Reader for %s", url)
-                    result = jina_result
-                    crawl4ai_exc = None
-            except Exception as jina_err:
-                logger.debug("Jina Reader fallback failed for %s: %s", url, jina_err)
 
         # 3. Fallback: Direct HTTPX (bounded timeout 5s)
         if _is_unusable(result):

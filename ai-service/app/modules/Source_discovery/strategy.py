@@ -101,7 +101,9 @@ class DiscoveryPlan(BaseModel):
 
     queries: List[DiscoveryQuery] = Field(
         ...,
-        description="Ordered list of search queries",
+        min_length=1,
+        max_length=1,
+        description="A list containing EXACTLY ONE single search query",
     )
     max_sources: int = Field(
         ...,
@@ -154,9 +156,9 @@ def validate_discovery_plan(plan: DiscoveryPlan) -> None:
     """
     errors: List[str] = []
 
-    # Rule 1: queries must not be empty
-    if not plan.queries:
-        errors.append("queries must not be empty")
+    # Rule 1: queries must have exactly 1 item
+    if not plan.queries or len(plan.queries) != 1:
+        errors.append("queries must contain exactly one search query")
 
     # Rules 2-3, 7-9: validate each query
     for i, query in enumerate(plan.queries):

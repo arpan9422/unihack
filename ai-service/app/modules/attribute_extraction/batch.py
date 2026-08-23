@@ -77,7 +77,7 @@ async def extract_attributes_batch(
     concurrency_limit = max(1, min(max_concurrency, MAX_EXTRACTION_CONCURRENCY))
     semaphore = asyncio.Semaphore(concurrency_limit)
 
-    async def _extract_with_semaphore(evidence: EvidenceItem) -> List[ExtractedAttribute]:
+    async def _extract_with_semaphore(evidence: EvidenceItem) -> tuple:
         async with semaphore:
             return await extract_attributes(
                 evidence,
@@ -94,21 +94,23 @@ async def extract_attributes_batch(
     results = await asyncio.gather(*tasks, return_exceptions=True)
 
     all_attributes: List[ExtractedAttribute] = []
+    # Pick the first valid entity relationship to anchor the batch
+    best_entities = None
     failed_extractions: int = 0
     successful_extractions: int = 0
 
     for idx, res in enumerate(results):
-        ev = evidence_items[idx]
         if isinstance(res, Exception):
-            logger.warning(
-                "Attribute extraction failed for %s: %s",
-                ev.source_url,
-                res,
-            )
+            logger.error("Extraction failed for %s: %s", evidence_items[idx].source_url, res)
             failed_extractions += 1
-        else:
-            all_attributes.extend(res)
-            successful_extractions += 1
+            continue
+            
+        entities, attrs = res
+        if entities and best_entities is None:
+            best_entities = entities
+        
+        all_attributes.extend(attrs)
+        successful_extractions += 1
 
     # Determine status
     if failed_extractions == 0:
@@ -131,6 +133,7 @@ async def extract_attributes_batch(
 
     return AttributeExtractionResult(
         status=status,
+        entities=best_entities,
         attributes=all_attributes,
         total_attributes=len(all_attributes),
         extracted_count=extracted_count,

@@ -46,20 +46,21 @@ services:
       retries: 3
       start_period: 15s
 
-  crawl4ai:
-    image: unclecode/crawl4ai:0.8.9
-    container_name: unihack-crawl4ai
+  browserless:
+    image: browserless/chrome:latest
+    container_name: unihack-browserless
     restart: unless-stopped
     ports:
-      - "11235:11235"
-    volumes:
-      - crawl4ai-data:/app/data
+      - "3000:3000"
+    environment:
+      - TIMEOUT=120000
+      - CONNECTION_TIMEOUT=120000
+      - CONCURRENT=10
+      - KEEP_ALIVE=true
+      - DEFAULT_BLOCK_ADS=true
     healthcheck:
-      test: ["CMD", "wget", "-q","--spider", "http://localhost:11235/playground/"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 30s
-
-volumes:
-  crawl4ai-data:
+      start_period: 10s

@@ -56,6 +56,14 @@ class ConflictValue(BaseModel):
         ...,
         description="URL of the evidence source",
     )
+    product_match_confidence: float = Field(
+        1.0,
+        description="Confidence that evidence matches product",
+    )
+    attribute_confidence: float = Field(
+        1.0,
+        description="Confidence that attribute semantically belongs",
+    )
     confidence: float = Field(
         ...,
         description="Confidence score from extraction",
@@ -168,6 +176,8 @@ def detect_attribute_conflicts(
                     value=attr.value,
                     normalized_value=attr.normalized_value,
                     evidence_source_url=attr.evidence_source_url,
+                    product_match_confidence=getattr(attr, "product_match_confidence", 1.0),
+                    attribute_confidence=getattr(attr, "attribute_confidence", 1.0),
                     confidence=attr.confidence,
                     supporting_text=attr.supporting_text,
                     source_type=attr.search_provenance.get("source_type"),

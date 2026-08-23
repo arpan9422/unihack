@@ -115,22 +115,72 @@ TOOLS_PROFILE: List[TargetAttributeDefinition] = [
     TargetAttributeDefinition(name="warranty", label="Warranty", description="Manufacturer tool warranty", group="commercial", required=False, priority="optional"),
 ]
 
-# 5. General Fallback Profile
-GENERAL_PROFILE: List[TargetAttributeDefinition] = [
-    TargetAttributeDefinition(name="brand", label="Brand", description="Brand or manufacturer name", group="identity", required=True, priority="required"),
-    TargetAttributeDefinition(name="model_number", label="Model Number", description="Model or part number", group="identity", required=True, priority="required"),
-    TargetAttributeDefinition(name="product_name", label="Product Name", description="Full descriptive title", group="identity", required=False, priority="important"),
-    TargetAttributeDefinition(name="category", label="Category", description="Product category / department", group="classification", required=False, priority="important"),
-    TargetAttributeDefinition(name="material", label="Material", description="Primary material of construction", group="physical", required=False, priority="optional"),
-    TargetAttributeDefinition(name="dimensions", label="Dimensions", description="Overall physical dimensions (L × W × H)", group="physical", required=False, priority="optional"),
-    TargetAttributeDefinition(name="weight", label="Weight", description="Product weight", group="physical", required=False, priority="optional"),
-    TargetAttributeDefinition(name="color", label="Color / Finish", description="Product color or surface finish", group="physical", required=False, priority="optional"),
-    TargetAttributeDefinition(name="voltage", label="Voltage", description="Operating voltage where applicable", group="electrical", required=False, priority="optional"),
-    TargetAttributeDefinition(name="standards_approvals", label="Standards & Certifications", description="Regulatory or industry certifications", group="compliance", required=False, priority="optional"),
-    TargetAttributeDefinition(name="warranty", label="Warranty", description="Manufacturer warranty terms", group="commercial", required=False, priority="optional"),
-    TargetAttributeDefinition(name="upc", label="UPC / EAN / GTIN", description="Barcode identifier", group="commercial", required=False, priority="optional"),
-    TargetAttributeDefinition(name="documentation", label="Documentation Links", description="Manuals, specifications, or data sheets", group="documentation", required=False, priority="optional"),
+# 5. Universal PIM Schema Profile (Default)
+UNIVERSAL_PIM_PROFILE: List[TargetAttributeDefinition] = [
+    # Identifiers
+    TargetAttributeDefinition(name="part_number", label="Part Number", description="Exact manufacturer model or part number", group="identity", required=True, priority="required", aliases=["mfg_part_num", "manufacturer_part_number", "sku", "model_number"]),
+    TargetAttributeDefinition(name="alternate_part_number", label="Alternate Part Number", description="Secondary or legacy part number", group="identity", required=False, priority="optional"),
+    TargetAttributeDefinition(name="upc", label="UPC", description="Universal Product Code", group="identity", required=False, priority="important"),
+    TargetAttributeDefinition(name="ean", label="EAN", description="European Article Number", group="identity", required=False, priority="optional"),
+    TargetAttributeDefinition(name="gtin", label="GTIN", description="Global Trade Item Number", group="identity", required=False, priority="optional"),
+    TargetAttributeDefinition(name="unspsc", label="UNSPSC", description="UNSPSC Classification Code", group="identity", required=False, priority="optional"),
+    
+    # Brands and Mfr
+    TargetAttributeDefinition(name="brand_name", label="Brand Name", description="Consumer brand name (e.g. ZIP System)", group="identity", required=True, priority="required", aliases=["e1_brand", "unilog_brand", "dib_brand", "trade_name"]),
+    TargetAttributeDefinition(name="manufacturer_name", label="Manufacturer Name", description="Corporate manufacturer name", group="identity", required=False, priority="important", aliases=["part_manuf"]),
+    TargetAttributeDefinition(name="product_name", label="Product Name", description="Name of the product line", group="identity", required=False, priority="important"),
+    
+    # Descriptions & Features
+    TargetAttributeDefinition(name="short_desc", label="Short Description", description="Brief summary description", group="description", required=False, priority="important", aliases=["part_desc", "mobile_desc", "invoice_desc", "retail_desc"]),
+    TargetAttributeDefinition(name="long_desc", label="Long Description", description="Detailed marketing description", group="description", required=False, priority="important", aliases=["marketing_description", "long_desc1"]),
+    TargetAttributeDefinition(name="item_features", label="Item Features", description="List of bullet points or features (extract all found)", group="description", required=False, priority="important", aliases=["features", "highlights"]),
+    
+    # Application & Classification
+    TargetAttributeDefinition(name="department", label="Department (Dept)", description="Top level category or department", group="classification", required=False, priority="important", aliases=["dept"]),
+    TargetAttributeDefinition(name="class_", label="Class", description="Mid level category or class", group="classification", required=False, priority="important", aliases=["class"]),
+    TargetAttributeDefinition(name="fine", label="Fine", description="Sub-category or fine level classification", group="classification", required=False, priority="important"),
+    TargetAttributeDefinition(name="application", label="Application", description="Intended use or application", group="classification", required=False, priority="optional"),
+    TargetAttributeDefinition(name="includes", label="Includes", description="Included items or accessories", group="commercial", required=False, priority="optional"),
+    TargetAttributeDefinition(name="standards_approvals", label="Standards/Approvals", description="Certifications or standards (e.g. UL, ADA, Prop 65)", group="compliance", required=False, priority="important", aliases=["prop_65", "certifications"]),
+    TargetAttributeDefinition(name="country_of_origin", label="Country Of Origin", description="Manufacturing country", group="compliance", required=False, priority="optional"),
+    
+    # Dimensions
+    TargetAttributeDefinition(name="length", label="Length", description="Product Length (extract value and UOM)", group="physical", required=False, priority="important"),
+    TargetAttributeDefinition(name="height", label="Height", description="Product Height (extract value and UOM)", group="physical", required=False, priority="important"),
+    TargetAttributeDefinition(name="width", label="Width", description="Product Width (extract value and UOM)", group="physical", required=False, priority="important"),
+    TargetAttributeDefinition(name="weight", label="Weight", description="Product Weight (extract value and UOM)", group="physical", required=False, priority="important"),
+    TargetAttributeDefinition(name="volume", label="Volume", description="Product Volume (extract value and UOM)", group="physical", required=False, priority="optional"),
+    
+    # Documents
+    TargetAttributeDefinition(name="sds", label="SDS", description="Safety Data Sheet URL", group="documentation", required=False, priority="important"),
+    TargetAttributeDefinition(name="warranty", label="Warranty", description="Warranty Information or terms", group="commercial", required=False, priority="important"),
+    TargetAttributeDefinition(name="specification_sheet", label="Specification Sheet", description="Spec Sheet URL", group="documentation", required=False, priority="important"),
+    TargetAttributeDefinition(name="instruction_manual", label="Instruction/Installation Manual", description="Installation guide URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="service_manual", label="Service/Owners Manual", description="Service or user manual URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="line_drawing", label="Line/Engineering Drawing", description="CAD or Line drawing URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="rohs", label="RoHS", description="RoHS compliance or document URL", group="compliance", required=False, priority="optional"),
+    TargetAttributeDefinition(name="energy_star", label="Energy Star Guide", description="Energy star rating or guide URL", group="compliance", required=False, priority="optional"),
+    TargetAttributeDefinition(name="catalog", label="Catalog", description="Product Catalog URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="technical_bulletin", label="Technical Bulletin", description="Technical Bulletin URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="submittal", label="Submittal", description="Submittal Document URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="compatibility_chart", label="Compatibility Chart", description="Compatibility Chart URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="size_chart", label="Size Chart", description="Size Chart URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="product_label", label="Product Label/Insert", description="Product Label or Insert URL", group="documentation", required=False, priority="optional", aliases=["product_insert"]),
+    TargetAttributeDefinition(name="video_link", label="Video Link", description="Product Video URL", group="documentation", required=False, priority="optional", aliases=["video"]),
+    
+    # Media & Images
+    TargetAttributeDefinition(name="product_image", label="Product Image", description="Primary product image URL", group="documentation", required=False, priority="important", aliases=["image"]),
+    TargetAttributeDefinition(name="alternate_image_1", label="Alternate Image 1", description="Alternate image 1 URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="alternate_image_2", label="Alternate Image 2", description="Alternate image 2 URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="alternate_image_3", label="Alternate Image 3", description="Alternate image 3 URL", group="documentation", required=False, priority="optional"),
+    TargetAttributeDefinition(name="alternate_image_4", label="Alternate Image 4", description="Alternate image 4 URL", group="documentation", required=False, priority="optional"),
+    
+    # Commercial
+    TargetAttributeDefinition(name="list_price", label="List Price", description="Retail or List price", group="commercial", required=False, priority="optional"),
+    TargetAttributeDefinition(name="selling_qty", label="Selling Qty", description="Selling quantity or unit of measure", group="commercial", required=False, priority="optional", aliases=["selling_uom"]),
+    TargetAttributeDefinition(name="discontinued", label="Discontinued", description="Is product discontinued (Yes/No)", group="commercial", required=False, priority="optional"),
 ]
+
 
 
 def resolve_category_profile(
@@ -146,7 +196,7 @@ def resolve_category_profile(
         tuple of (profile_name, list_of_target_attributes)
     """
     if product_context is None:
-        return "general", list(GENERAL_PROFILE)
+        return "general", list(UNIVERSAL_PIM_PROFILE)
 
     search_text = " ".join(
         str(v).lower()
@@ -176,7 +226,7 @@ def resolve_category_profile(
         return "tools", list(TOOLS_PROFILE)
 
     # 5. Fallback general profile
-    return "general", list(GENERAL_PROFILE)
+    return "general", list(UNIVERSAL_PIM_PROFILE)
 
 
 def get_target_attributes(

@@ -106,6 +106,14 @@ class SelectedSource(BaseModel):
 # Output model — acquired evidence
 # ---------------------------------------------------------------------------
 
+class EvidenceArtifact(BaseModel):
+    """An external artifact (e.g., PDF) discovered during evidence acquisition."""
+    url: str = Field(..., description="Original URL of the artifact")
+    title: Optional[str] = Field(None, description="Title or anchor text")
+    content_type: str = Field(..., description="MIME type of the artifact")
+    storage_key: Optional[str] = Field(None, description="S3 object key if stored")
+    parsed_text: Optional[str] = Field(None, description="Extracted text from the artifact")
+
 class EvidenceItem(BaseModel):
     """Acquired evidence from a single source.
 
@@ -139,6 +147,10 @@ class EvidenceItem(BaseModel):
     html: Optional[str] = Field(
         None,
         description="Raw HTML content (if requested)",
+    )
+    artifacts: List[EvidenceArtifact] = Field(
+        default_factory=list,
+        description="Associated document artifacts (PDFs, manuals, etc)",
     )
     content_hash: Optional[str] = Field(
         None,

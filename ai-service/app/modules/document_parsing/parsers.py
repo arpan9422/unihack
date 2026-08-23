@@ -445,43 +445,81 @@ def parse_pdf(
     source_url: str,
     ocr_engine: Optional[OCREngine] = None,
 ) -> Tuple[ExtractionMethod, List[ParsedPage]]:
-    """Parse PDF content into ParsedPages.
-
-    Attempts text layer extraction first. Falls back to OCR if
-    no usable text is extracted.
-
-    Args:
-        data: PDF file bytes.
-        source_url: Source URL of the document.
-        ocr_engine: Optional OCR engine for fallback.
-
-    Returns:
-        Tuple of (extraction_method, list_of_pages).
-    """
+    """Parse PDF content into ParsedPages using pdfplumber and PyMuPDF."""
     if not data:
         return ExtractionMethod.UNSUPPORTED, []
 
-    # Step 1: Try text layer extraction
-    pages = _extract_text_from_pdf_bytes(data)
+    pages: List[ParsedPage] = []
+    
+    try:
+        import pdfplumber
+        import fitz
+        import io
+        import base64
+    except ImportError as e:
+        logger.error(f"pdfplumber or fitz (PyMuPDF) is not installed. Advanced PDF parsing unavailable. Error: {e}")
+        return ExtractionMethod.UNSUPPORTED, []
+
+    try:
+        pdf_file = io.BytesIO(data)
+        doc_plumber = pdfplumber.open(pdf_file)
+        doc_fitz = fitz.open("pdf", data)
+        
+        num_pages = len(doc_plumber.pages)
+        for i in range(num_pages):
+            page_plumber = doc_plumber.pages[i]
+            page_fitz = doc_fitz[i]
+            
+            # Extract text
+            text = page_plumber.extract_text() or ""
+            
+            # Extract tables
+            tables = []
+            extracted_tables = page_plumber.extract_tables()
+            for t in extracted_tables:
+                if t:
+                    table_str = "\n".join([" | ".join([str(c) if c is not None else "" for c in row]) for row in t])
+                    tables.append(table_str)
+            
+            # Extract images
+            images = []
+            for img_info in page_fitz.get_images(full=True):
+                xref = img_info[0]
+                base_image = doc_fitz.extract_image(xref)
+                if base_image:
+                    image_bytes = base_image["image"]
+                    ext = base_image["ext"]
+                    b64 = base64.b64encode(image_bytes).decode('ascii')
+                    images.append(f"data:image/{ext};base64,{b64}")
+
+            pages.append(
+                ParsedPage(
+                    page_number=i + 1,
+                    text=text,
+                    sections=[],
+                    tables=tables,
+                    images=images,
+                    metadata={
+                        "parse_method": "pdfplumber_pymupdf",
+                        "source_url": source_url,
+                    }
+                )
+            )
+            
+        doc_plumber.close()
+        doc_fitz.close()
+        
+    except Exception as e:
+        logger.error(f"Failed to parse PDF with pdfplumber/fitz: {e}")
 
     if pages:
-        # Usable text found - use text layer
-        return ExtractionMethod.TEXT_LAYER, [
-            ParsedPage(
-                page_number=page_num,
-                text=text,
-                sections=sections,
-                metadata={
-                    "parse_method": "pdf_text_layer",
-                    "source_url": source_url,
-                },
-            )
-            for page_num, text, sections in pages
-        ]
+        return ExtractionMethod.TEXT_LAYER, pages
 
-    # Step 2: No usable text - fall back to OCR
-    logger.info("No text layer found, attempting OCR fallback: %s", source_url)
-    return _ocr_pdf_pages(data, source_url, ocr_engine)
+    # Fallback to OCR if we got zero text from the PDF but OCR is available
+    if ocr_engine:
+        return _ocr_pdf_pages(data, source_url, ocr_engine)
+
+    return ExtractionMethod.UNSUPPORTED, []
 
 
 # ---------------------------------------------------------------------------
